@@ -12,7 +12,7 @@ from ridbind.config import AttackConfig, SimConfig
 from ridbind.detectors.binning import bin_centers, pairwise_diffs
 from ridbind.detectors.joint import MapDetector
 from ridbind.detectors.localize import Localizer, track_distance_series
-from ridbind.detectors.tdoa import TDOA_ONLY_R95, tdoa_only_series
+from ridbind.detectors.tdoa import TDOA_ONLY_R95, module_fixes, tdoa_only_series
 from ridbind.detectors.statistics import consistency_series, oracle_series, window_stat
 from ridbind.maps.learn import learn_maps
 from ridbind.maps.training import claimed_track, tdoa_track, training_flights
@@ -23,13 +23,14 @@ from ridbind.trajectories.paths import random_waypoints, waypoint_path
 DETECTORS = ("proposed", "baseline", "oracle")
 MAP_DETECTORS = ("joint", "map_localize", "claim_check")
 HYBRID_DETECTORS = ("hybrid",) + tuple(f"tdoa_only_{int(r)}" for r in TDOA_ONLY_R95)
+FUSED_DETECTORS = tuple(f"fused_{int(r)}" for r in TDOA_ONLY_R95)
 
 
 def detector_names(cfg: SimConfig) -> tuple[str, ...]:
     if cfg.hyb_enabled and cfg.map_n_train <= 0:
         raise ValueError("hyb_enabled needs learned maps (map_n_train > 0)")
     names = DETECTORS + (MAP_DETECTORS if cfg.map_n_train > 0 else ())
-    return names + (HYBRID_DETECTORS if cfg.hyb_enabled else ())
+    return names + (HYBRID_DETECTORS + FUSED_DETECTORS if cfg.hyb_enabled else ())
 
 
 @dataclass(frozen=True)
@@ -60,10 +61,14 @@ def run_trial(rng, env: Environment, cfg: SimConfig, attack: AttackConfig, local
         tc = bin_centers(cfg.bin_s, cfg.duration_s)
         # The module reports its own (true) position with Remote ID error.
         claimed = claimed_track(rng, module, cfg).at(tc)
-        fixes = tdoa_track(rng, drone, cfg.hyb_track_r95_m, cfg.bin_s, cfg.hyb_tdoa_tau_s).at(tc)[:, :2] if cfg.hyb_enabled else None
-        out.update(mapdet.series(d_m, d_a, claimed[:, :2], airframe_fix_xy=fixes))
+        fixes = mfix = None
         if cfg.hyb_enabled:
-            out.update(tdoa_only_series(rng, fixes, module.at(tc), cfg.hyb_tdoa_tau_s, cfg.bin_s))
+            fixes = tdoa_track(rng, drone, cfg.hyb_track_r95_m, cfg.bin_s, cfg.hyb_tdoa_tau_s).at(tc)[:, :2]
+            # One set of module fixes per trial, shared by pure timing and the fused test.
+            mfix = module_fixes(rng, module.at(tc), cfg.hyb_tdoa_tau_s, cfg.bin_s)
+        out.update(mapdet.series(d_m, d_a, claimed[:, :2], airframe_fix_xy=fixes, module_fix_xy=mfix))
+        if cfg.hyb_enabled:
+            out.update(tdoa_only_series(fixes, mfix))
     return out
 
 

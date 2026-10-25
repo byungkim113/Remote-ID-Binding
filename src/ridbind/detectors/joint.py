@@ -7,6 +7,7 @@ from scipy.ndimage import minimum_filter
 from ridbind.config import SimConfig
 from ridbind.detectors.binning import receiver_pairs
 from ridbind.maps.learn import RadioMap
+from ridbind.maps.training import R95_PER_SIGMA
 
 
 # Finite stand-in for "forbidden" so cost differences never become inf - inf.
@@ -62,7 +63,14 @@ class MapDetector:
         out = 0.5 * ((x**2) @ self._inv_v[band].T - 2.0 * x @ self._pred_over_v[band].T + w @ self._const[band].T)
         return out, w.sum(axis=1).astype(int)
 
-    def series(self, d_m: np.ndarray, d_a: np.ndarray, claimed_m_xy: np.ndarray, airframe_fix_xy: np.ndarray | None = None) -> dict[str, np.ndarray]:
+    def series(
+        self,
+        d_m: np.ndarray,
+        d_a: np.ndarray,
+        claimed_m_xy: np.ndarray,
+        airframe_fix_xy: np.ndarray | None = None,
+        module_fix_xy: dict[float, np.ndarray] | None = None,
+    ) -> dict[str, np.ndarray]:
         nm, pm = self.nll(d_m, "M")
         na, pa = self.nll(d_a, "A")
         # Joint test: one shared path (H0) vs. separate paths (H1); per-bin increments
@@ -87,4 +95,11 @@ class MapDetector:
             h0 = np.where(outside, nm + _OUTSIDE_COST, nm)
             g = path_min_costs(h0, self.n, self.radius) - path_min_costs(nm, self.n, self.radius)
             out["hybrid"] = np.diff(g, prepend=0.0)
+            # Fused: the same corridor test on map NLL plus the module's timing-fix likelihood.
+            for r, fx in (module_fix_xy or {}).items():
+                sig2 = (r / R95_PER_SIGMA) ** 2
+                cost = nm + 0.5 * np.sum((self.cell_xy[None, :, :] - fx[:, None, :2]) ** 2, axis=-1) / sig2
+                h0f = np.where(outside, cost + _OUTSIDE_COST, cost)
+                gf = path_min_costs(h0f, self.n, self.radius) - path_min_costs(cost, self.n, self.radius)
+                out[f"fused_{int(r)}"] = np.diff(gf, prepend=0.0)
         return out

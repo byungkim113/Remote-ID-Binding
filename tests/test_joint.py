@@ -90,3 +90,22 @@ def test_no_hybrid_series_without_airframe_fixes():
     det, km, i, j = _noiseless_det()
     d = np.array([km[i, c] - km[j, c] for c in [17, 18]])
     assert "hybrid" not in det.series(d, d, np.zeros((2, 2)))
+
+
+def test_fused_near_zero_when_module_and_fix_sit_on_the_airframe_track():
+    det, km, i, j = _noiseless_det()
+    path = [17, 18, 19, 20]
+    xy = np.array([[(c // 15) * 10.0, (c % 15) * 10.0] for c in path])
+    d_m = np.array([km[i, c] - km[j, c] for c in path])
+    out = det.series(d_m, d_m * np.nan, np.zeros((4, 2)), airframe_fix_xy=xy, module_fix_xy={50.0: xy})
+    assert abs(out["fused_50"].sum()) < 1e-6
+
+
+def test_fused_uses_timing_when_the_map_is_uninformative():
+    det, km, i, j = _noiseless_det(r95=10.0)
+    path = [17, 18, 19, 20]
+    air = np.array([[(c // 15) * 10.0, (c % 15) * 10.0] for c in path])
+    nan = np.full((4, len(i)), np.nan)  # no module RSSI at all
+    near = det.series(nan, nan, np.zeros((4, 2)), airframe_fix_xy=air, module_fix_xy={15.0: air})
+    far = det.series(nan, nan, np.zeros((4, 2)), airframe_fix_xy=air, module_fix_xy={15.0: air + [90.0, 0.0]})
+    assert abs(near["fused_15"].sum()) < 1e-6 and far["fused_15"].sum() > 50.0
