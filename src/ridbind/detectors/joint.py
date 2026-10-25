@@ -1,0 +1,72 @@
+"""Detectors that use learned radio maps."""
+from __future__ import annotations
+
+import numpy as np
+from scipy.ndimage import minimum_filter
+
+from ridbind.config import SimConfig
+from ridbind.detectors.binning import receiver_pairs
+from ridbind.maps.learn import RadioMap
+
+
+def disk(radius: int) -> np.ndarray:
+    r = np.arange(-radius, radius + 1)
+    return (r[:, None] ** 2 + r[None, :] ** 2) <= radius**2
+
+
+def path_min_costs(nll: np.ndarray, n: int, radius: int) -> np.ndarray:
+    """Minimum cumulative cost over speed-limited grid paths, after each bin.
+
+    The transition allows any move within `radius` cells per bin at zero cost, so
+    the dynamic programme is a running minimum filter.
+    """
+    fp = disk(radius)
+    acc = nll[0].reshape(n, n)
+    out = [acc.min()]
+    for b in range(1, len(nll)):
+        acc = nll[b].reshape(n, n) + minimum_filter(acc, footprint=fp, mode="constant", cval=np.inf)
+        out.append(acc.min())
+    return np.array(out)
+
+
+class MapDetector:
+    def __init__(self, maps: dict[str, RadioMap], cfg: SimConfig):
+        self.n = maps["M"].n
+        self.radius = int(np.ceil(cfg.track_vmax_mps * cfg.bin_s / cfg.map_res_m))
+        self.maps = maps
+        k = maps["M"].mean.shape[0]
+        i, j = receiver_pairs(k)
+        self.pred, self.var = {}, {}
+        for b, m in maps.items():
+            mean, var = m.mean.reshape(k, -1), m.var.reshape(k, -1)
+            self.pred[b] = (mean[i] - mean[j]).T  # (C, P)
+            self.var[b] = (var[i] + var[j]).T + m.sigma_d2
+        # Terms of sum_p w_p [(d_p - pred_p)^2 / v_p + log v_p], expanded so each bin is a matrix product.
+        self._inv_v = {b: 1.0 / v for b, v in self.var.items()}
+        self._pred_over_v = {b: self.pred[b] / self.var[b] for b in self.var}
+        self._const = {b: self.pred[b] ** 2 / self.var[b] + np.log(self.var[b]) for b in self.var}
+
+    def nll(self, d: np.ndarray, band: str) -> tuple[np.ndarray, np.ndarray]:
+        """(n_bins, C) Gaussian negative log-likelihood per cell, and valid-pair counts per bin."""
+        w = (~np.isnan(d)).astype(float)
+        x = np.where(w > 0, d, 0.0)
+        out = 0.5 * ((x**2) @ self._inv_v[band].T - 2.0 * x @ self._pred_over_v[band].T + w @ self._const[band].T)
+        return out, w.sum(axis=1).astype(int)
+
+    def series(self, d_m: np.ndarray, d_a: np.ndarray, claimed_m_xy: np.ndarray) -> dict[str, np.ndarray]:
+        nm, pm = self.nll(d_m, "M")
+        na, pa = self.nll(d_a, "A")
+        # Joint test: one shared path (H0) vs. separate paths (H1); per-bin increments
+        # of the cumulative gain, so a window mean is proportional to the window total.
+        g = path_min_costs(nm + na, self.n, self.radius) - path_min_costs(nm, self.n, self.radius) - path_min_costs(na, self.n, self.radius)
+        joint = np.diff(g, prepend=0.0)
+        # Fingerprint localization of each emitter, then distance between the fixes.
+        res = self.maps["M"].res_m
+        both = (pm > 0) & (pa > 0)
+        cm, ca = np.argmin(nm, axis=1), np.argmin(na, axis=1)
+        dxy = np.column_stack([cm // self.n - ca // self.n, cm % self.n - ca % self.n]) * res
+        loc = np.where(both, np.linalg.norm(dxy, axis=1), np.nan)
+        # Claim check: does M's signal fit the map at M's own reported position?
+        c = self.maps["M"].cells(claimed_m_xy)
+        claim = np.where(pm > 0, nm[np.arange(len(c)), c] / np.maximum(pm, 1), np.nan)
+        return {"joint": joint, "map_localize": loc, "claim_check": claim}
