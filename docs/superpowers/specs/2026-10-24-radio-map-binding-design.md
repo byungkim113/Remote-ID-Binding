@@ -56,8 +56,16 @@ This uses shadowing as position information for each band separately. It needs n
 - **Training data:** N_train honest flights at the site. Each contributes M-band and A-band RSSI at its Remote ID claimed positions.
   - **Default assumption:** honest-majority traffic, with claims accurate to ±30 m. FAA Remote ID requires 100 ft (30 m) horizontal accuracy at 95%.
   - Claimed-position error enters the map as blur.
-- **Estimator:** per receiver and band, Gaussian-process (kriging) regression of cross-receiver-referenced levels on position. It uses the exponential kernel already in the simulator, with hyperparameters fit by marginal likelihood. The posterior std gives `s_kb(x)`.
-- **Poisoning:** a fraction π of training flights are adversarial, reporting false positions or manipulated power. The defense is robust aggregation (Huber/median-of-means on residuals); defending further is out of scope for this draft.
+- **Estimator** (revised in planning; an exact GP does not scale to ~10^5 packets per receiver):
+  - per receiver and band, subtract the LOS 3GPP level at the claimed position and each flight's median offset (transmit power differs per drone);
+  - bin the residuals on a 5 m grid and smooth them with a 5 m Gaussian kernel;
+  - shrink toward the model with λ = noise variance / field variance, both estimated from the residuals, giving mean `f/(N+λ)` and variance `σ_e²/(N+λ)`;
+  - estimate the per-bin difference variance σ_D² from 20 held-out honest flights.
+- **Claim error:** a slowly varying (OU, τ = 30 s) horizontal error whose 95% radius is the stated value (30 m = FAA 100 ft).
+- **Poisoning:** a fraction π of training flights report their track shifted by 200 m in a random direction.
+  - Defense: drop flights whose median absolute residual exceeds the median + 3 MAD across flights, then refit.
+  - Manipulated power is already absorbed by the per-flight offset.
+  - Strategic poisoning (repeatedly mislabelling one region to plant a decoy-shaped map) is not modelled. It is a stated limitation of M4; prototype runs show naive shifts barely change map error.
 
 ## 5. Experiments and pre-registered criteria
 
@@ -81,6 +89,7 @@ If it fails, the RSSI approach is retired and timing-based binding (synchronized
 1. **Altitude.** The P0–P3 shadowing field does not depend on altitude. Training and test flights in M1–M5 share one altitude band (60 m ± 10 m). Altitude-dependent maps are future work, and P3 already showed high flights (120 m) are hard even for the oracle (139 m radius at 60 s).
 2. **Training-traffic generator:** honest flights with claimed positions = true + Gaussian error σ_c; adversarial training flights for M4.
 3. **Map estimator module and joint-trajectory detector module,** each unit-tested on noiseless fields: the map recovers the field, and the joint test recovers a known separation.
+4. **Separate grids:** maps and trajectory fits use a 5 m grid (`map_res_m`). The P3 model-only localizer keeps its 10 m grid for comparability.
 
 ## 7. Decisions (resolved 2026-10-24)
 
