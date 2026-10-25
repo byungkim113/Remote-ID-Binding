@@ -68,13 +68,14 @@ def plot_radius_sweep(summary: dict, axis: str, window_s: float, out: Path) -> N
     # The base point sits on every sweep line.
     pts = [e for e in summary["entries"] if e["axis"] in (axis, "base")]
     fig, ax = plt.subplots(figsize=(4.8, 3.6))
-    for d, st in STYLE.items():
+    for k, (d, st) in enumerate(STYLE.items()):
         xs, ys, unreached = [], [], []
         for e in pts:
             r = e["results"][d]["windows"][wi]["radius_m"]
             xs.append(e["cfg"][axis])
-            # Unreached radii are drawn just above the largest tested separation.
-            ys.append(r if math.isfinite(r) else cap * 1.15)
+            # Unreached radii sit above the largest tested separation, staggered per
+            # detector so coinciding hollow markers stay visible.
+            ys.append(r if math.isfinite(r) else cap * (1.1 + 0.1 * k))
             unreached.append(not math.isfinite(r))
         order = sorted(range(len(xs)), key=lambda i: xs[i])
         xs, ys, unreached = [xs[i] for i in order], [ys[i] for i in order], [unreached[i] for i in order]
