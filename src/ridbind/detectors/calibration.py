@@ -25,6 +25,18 @@ def alarm_rate(stats, thr: float) -> float:
     return float(np.mean(_alarm_ready(stats) > thr))
 
 
+def clopper_pearson(k: int, n: int, level: float = 0.95) -> tuple[float, float]:
+    """Exact binomial interval; unlike a percentile bootstrap it stays open when k = 0 or k = n."""
+    from scipy.stats import beta
+
+    if n == 0:
+        return (np.nan, np.nan)
+    a = (1.0 - level) / 2
+    lo = 0.0 if k == 0 else float(beta.ppf(a, k, n - k + 1))
+    hi = 1.0 if k == n else float(beta.ppf(1 - a, k + 1, n - k))
+    return (lo, hi)
+
+
 def wilson_interval(k: int, n: int, z: float = 1.96) -> tuple[float, float]:
     if n == 0:
         return (np.nan, np.nan)

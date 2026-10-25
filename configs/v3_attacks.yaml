@@ -1,0 +1,16 @@
+# v3 suite S1: attack classes and time to decision (E3) for fused v3. Descriptive; no pass/fail.
+base: {map_n_train: 300, hyb_enabled: true, hyb_label_source: tdoa, hyb_track_r95_m: 10.0, hyb_tdoa_tau_s: 0.0, map_nll_whiten: true, hyb_soft_anchor: true}
+attack: {kind: follower}
+attacks:
+  - {name: A0_ground_relay, attack: {kind: ground_static}}
+  - {name: A1_decoy_20m, attack: {kind: follower, sep_m: 20.0}}
+  - {name: A1_decoy_40m, attack: {kind: follower, sep_m: 40.0}}
+  - {name: A2_formation_5m, attack: {kind: follower, sep_m: 5.0, lag_s: 1.0, jitter_m: 2.0}}
+  - {name: A2_formation_10m, attack: {kind: follower, sep_m: 10.0, lag_s: 2.0, jitter_m: 3.0}}
+  - {name: A2_formation_20m, attack: {kind: follower, sep_m: 20.0, lag_s: 2.0, jitter_m: 3.0}}
+p_fa: 0.01
+drift: 0.5
+n_null: 4000
+n_alt: 300
+n_env: 400
+seed: 20261160

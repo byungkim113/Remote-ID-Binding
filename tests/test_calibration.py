@@ -54,3 +54,25 @@ def test_cluster_bootstrap_paired_requires_test_envs_within_calibration_envs():
     # Attack runs may cover only some environments (fewer trials than environments).
     lo, hi = bootstrap_rate_interval(np.arange(100.0), env, np.full(3, 1e9), np.array([0, 1, 2]), 0.1, paired=True, n_boot=50)
     assert lo == hi == 1.0
+
+
+def test_clopper_pearson_interval():
+    from ridbind.detectors.calibration import clopper_pearson
+
+    lo, hi = clopper_pearson(0, 300)
+    assert lo == 0.0 and abs(hi - 0.01222) < 2e-4  # 1 - 0.025**(1/300)
+    lo, hi = clopper_pearson(3, 300)
+    assert lo < 0.01 < hi
+
+
+def test_rates_interval_never_narrower_than_exact_binomial():
+    from ridbind.config import SimConfig
+    from ridbind.experiments.common import rates, thresholds
+
+    cfg = SimConfig(bin_s=1.0, duration_s=10.0)
+    rng = np.random.default_rng(0)
+    null = {"proposed": rng.normal(size=(400, 10))}
+    alt = {"proposed": rng.normal(-5.0, 1.0, size=(300, 10))}  # never alarms
+    thr = thresholds(null, cfg, [10], 0.05, n_min=400)
+    r = rates(alt, cfg, [10], thr, null_series=null, env_null=np.arange(400) // 10, env_test=np.arange(300) % 40, paired=True, p_fa=0.05)["proposed"][0]
+    assert r["rate"] == 0.0 and r["ci"][1] > 0.01  # not the degenerate [0, 0]

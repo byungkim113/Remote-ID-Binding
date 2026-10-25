@@ -1,0 +1,20 @@
+# v3 suite S3: calibration and detection under mismatch (E1 + E4) for fused v3. Descriptive.
+name: v3_robustness
+base: {map_n_train: 300, hyb_enabled: true, hyb_label_source: tdoa, hyb_track_r95_m: 10.0, hyb_tdoa_tau_s: 0.0, map_nll_whiten: true, hyb_soft_anchor: true}
+attack: {kind: follower}
+seps_m: [20, 80]
+windows_s: [10, 30, 60]
+p_fa: 0.01
+n_null: 2000
+n_alt: 300
+n_env: 400
+n_min: 2000
+seed: 20261170
+tests:
+  - {name: control, overrides: {}}
+  - {name: decorr_10m, overrides: {shadow_decorr_m: 10.0, los_decorr_m: 10.0}}
+  - {name: decorr_50m, overrides: {shadow_decorr_m: 50.0, los_decorr_m: 50.0}}
+  - {name: logdist_pathloss, overrides: {pl_model: logdist}}
+  - {name: rayleigh_like_fading, overrides: {rician_k_db: 0.0}}
+  - {name: antenna_sigma_4db, overrides: {antenna_sigma_db: 4.0}}
+  - {name: rx_survey_error_20m, overrides: {rx_pos_error_m: 20.0}}
