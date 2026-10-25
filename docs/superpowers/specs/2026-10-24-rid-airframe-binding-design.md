@@ -1,7 +1,7 @@
 # Design: Passive-RF Binding of Broadcast Remote ID to the Airframe
 
 Date: 2026-10-24
-Status: approved in brainstorming; awaiting written-spec review
+Status: approved; implementation plan for P0-P3 in docs/superpowers/plans/2026-10-24-rid-binding-p0-p3.md
 Target: full paper at a later venue (venue chosen after P3 results). AICAP 2027 paper deadline is not targeted.
 
 ## 1. Question
@@ -44,6 +44,8 @@ Hypotheses:
 
 - H0 (bound): p_M(t) = p_A(t) + delta, |delta| <= 0.3 m.
 - H1 (unbound): p_M(t) follows a separate trajectory from an attacker class (Section 3).
+
+Pair test and system use. The hypothesis test above is applied to one (M, A) pair. A deployed verifier applies it to every Remote ID track and every nearby downlink and requires a one-to-one binding: an M that binds to no downlink is a fabricated or relayed broadcast, and an A that binds to no M is an airframe flying without Remote ID. Under attack A1, a decoy carrying the module and its own downlink therefore leaves the real airframe's downlink unbound. We assume receivers can separate and attribute downlink emissions of different airframes (by channel, timing, or fingerprint); this assumption is stated as a limitation.
 
 Detectors operate on cross-receiver differences y^E_k - y^E_l. A common transmit-power offset, constant or time-varying, cancels in these differences, so an attacker who controls only M's transmit power cannot shape the statistic. Expected mechanism: co-located emitters share shadowing up to rho_f and antenna-pattern differences, so the binding radius should scale with d_c and receiver geometry.
 
@@ -89,11 +91,11 @@ Operating point unless stated: P_FA = 0.01, P_D >= 0.9.
 - E1 Calibration validity: measured P_FA under calibration/test mismatch in d_c (calibrate 20 m, test 10 and 50 m), path-loss exponent, and fading model.
 - E2 Binding radius (headline): minimum detectable separation d for T in {10, 30, 60} s, swept over K, d_c, rho_f, altitude, speed. Proposed vs. localize-then-compare vs. oracle.
 - E3 Time to decision for A0, A1, A2 with the sequential detector.
-- E4 Robustness: antenna-pattern mismatch between M and A, channel-model mismatch (calibrate on 3GPP, test on an alternative path-loss exponent and Nakagami fading), receiver position error, clock offset between receivers.
+- E4 Robustness: antenna-pattern mismatch between M and A, channel-model mismatch (calibrate on 3GPP, test on a log-distance path-loss model with heavier fading), receiver position error. Clock offset between receivers is not tested: packets are matched across receivers by content, so in this model a clock offset only shifts bin edges.
 - E5 Airframe model-mismatch verification on Glüge V2: equal error rate vs. SNR. Reported as model-level evidence only.
 - E6 UTM loop: trust-driven separation buffers; attacks missed vs. throughput lost.
 
-Kill criterion: at a literature-supported rho_f, the proposed test must give a binding radius at least 2x smaller than localize-then-compare. If it does not, the core claim fails and we pivot to (a) same-band emitter pairs or (b) TDOA with synchronized receivers, rather than tuning the detector until it passes.
+Kill criterion: at a literature-supported rho_f and the primary window T = 30 s, the proposed test must give a binding radius at least 2x smaller than localize-then-compare. If it does not, the core claim fails and we pivot to (a) same-band emitter pairs or (b) TDOA with synchronized receivers, rather than tuning the detector until it passes.
 
 ## 6. Testing
 
