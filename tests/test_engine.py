@@ -59,3 +59,20 @@ def test_map_detectors_appear_only_when_maps_are_trained():
     r = simulate(cfg, _runs(2), n_env=1, seed=3)
     for d in DETECTORS + MAP_DETECTORS:
         assert r["far"][d].shape == (2, 10)
+
+
+def test_hybrid_detectors_appear_when_enabled():
+    from ridbind.experiments.engine import HYBRID_DETECTORS, MAP_DETECTORS, detector_names
+
+    cfg = SMALL.replace(map_n_train=5, map_n_holdout=2, map_res_m=20.0, map_bandwidth_m=20.0, hyb_enabled=True, hyb_label_source="tdoa")
+    assert detector_names(cfg) == DETECTORS + MAP_DETECTORS + HYBRID_DETECTORS
+    r = simulate(cfg, _runs(2), n_env=1, seed=3)
+    for d in HYBRID_DETECTORS:
+        assert r["far"][d].shape == (2, 10)
+
+
+def test_hybrid_requires_maps():
+    from ridbind.experiments.engine import detector_names
+
+    with pytest.raises(ValueError, match="map_n_train"):
+        detector_names(SMALL.replace(hyb_enabled=True))
