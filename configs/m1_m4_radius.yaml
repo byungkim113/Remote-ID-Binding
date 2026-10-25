@@ -1,0 +1,17 @@
+# M1-M4: binding radius with learned radio maps vs. training volume, claim error, and poisoning.
+# Base point = spec §5 kill-criterion config (N_train 300, claim r95 30 m, no poisoning); also M2.
+base: {map_n_train: 300}
+attack: {kind: follower, lag_s: 0.0, jitter_m: 0.0}
+sweep:
+  map_n_train: [10, 30, 100, 1000]
+  map_claim_r95_m: [0.0, 10.0]
+  map_poison_frac: [0.05, 0.1, 0.2]
+seps_m: [0, 5, 10, 20, 40, 80, 160, 320]
+windows_s: [10, 30, 60]
+p_fa: 0.01
+target_pd: 0.9
+n_null: 4000
+n_alt: 300
+n_env: 400
+n_min: 2000
+seed: 20261110
