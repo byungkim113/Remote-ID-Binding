@@ -1,0 +1,96 @@
+# Design (draft): Remote ID airframe binding with learned per-site radio maps
+
+Date: 2026-10-24
+Status: DRAFT for review. Not approved.
+Follows: `2026-10-24-rid-airframe-binding-design.md` (P3 verdict FAIL, `docs/results/p3-results.md`)
+
+## 1. Why this pivot
+
+P3 showed the following (simulation, P0 parameters, P_FA = 0.01, T = 30 s):
+
+- **Model-only detectors fail.** The model-only consistency test and localize-then-compare never reached P_D = 0.9 within 320 m.
+- **The oracle succeeds.** It knows the band-M radio map and the airframe track, and binds at 52 m (29 m at 60 s).
+
+The gap comes from site-specific shadowing. Model-only detectors treat shadowing as noise; the oracle treats it as signal. Broadcast Remote ID itself supplies a stream of (claimed position, RSSI) pairs from ordinary compliant traffic, which can be used to learn that shadowing per receiver and per band.
+
+We ask:
+
+> With radio maps learned from routine Remote ID traffic at one site, how close does a binding test get to the oracle's binding radius, how much traffic does it need, and how much map poisoning can it tolerate?
+
+Non-claims:
+- This draft does not cover field performance.
+- It does not cover maps that transfer across sites.
+- It does not cover altitude bands outside the trained one (see §6).
+
+## 2. What changes from the P0–P3 design
+
+| Piece | P0–P3 | Pivot |
+|---|---|---|
+| Shadowing | nuisance, cancelled where possible | learned per receiver × band as a map |
+| Test | M vs. A cross-receiver consistency | joint-vs-separate trajectory fit against learned maps (§3) |
+| Inputs at test time | RSSI of M and A | RSSI of M and A + learned maps; claimed position c(t) used only during map learning |
+| Reused | simulator, attacks, calibration with cluster bootstrap, E1/E2 harness | same |
+
+## 3. Detector
+
+For each receiver k and band b, a learned map gives the mean level `m_kb(x)` up to a per-flight transmit offset, plus a per-point uncertainty `s_kb(x)`. Cross-receiver differences remove the offset, as before.
+
+**Binding test, a generalized likelihood ratio over trajectories on a grid:**
+- **H0 (bound):** one trajectory x(t) explains both M's band-M differences and A's band-A differences.
+- **H1 (unbound):** two trajectories x_M(t) and x_A(t) explain them separately.
+- **Statistic:** the per-bin log-likelihood gain of H1 over H0, summed over the window. Trajectories are fit per bin on the localizer grid with a speed-limited smoothness penalty between bins, using Viterbi over grid cells.
+
+This uses shadowing as position information for each band separately. It needs no cross-band correlation, which is what killed the P3 detector.
+
+**Baselines kept:**
+- the P3 proposed test;
+- localize-then-compare with model-only maps;
+- the oracle (true maps).
+
+**New baseline:** localize-then-compare with the *learned* maps, i.e. fingerprint localization of each emitter, then track distance. This tests whether the joint test adds anything beyond better localization.
+
+## 4. Map learning
+
+- **Training data:** N_train honest flights at the site. Each contributes M-band and A-band RSSI at its Remote ID claimed positions.
+  - **Default assumption:** honest-majority traffic, with claims accurate to ±30 m. FAA Remote ID requires 100 ft (30 m) horizontal accuracy at 95%.
+  - Claimed-position error enters the map as blur.
+- **Estimator:** per receiver and band, Gaussian-process (kriging) regression of cross-receiver-referenced levels on position. It uses the exponential kernel already in the simulator, with hyperparameters fit by marginal likelihood. The posterior std gives `s_kb(x)`.
+- **Poisoning:** a fraction π of training flights are adversarial, reporting false positions or manipulated power. The defense is robust aggregation (Huber/median-of-means on residuals); defending further is out of scope for this draft.
+
+## 5. Experiments and pre-registered criteria
+
+Operating point as before: P_FA = 0.01, P_D ≥ 0.9, cluster-bootstrap intervals.
+
+- **M1 Learning curve:** binding radius vs. N_train ∈ {10, 30, 100, 300, 1000} flights, at P0 parameters (rho_los = 0, rho_nlos = 0.85), K = 8, altitude 60 m.
+- **M2 Detector comparison** at the largest N_train: joint test vs. learned-map localize-then-compare vs. P3 proposed vs. oracle.
+- **M3 Claim error:** Remote ID position error σ_c ∈ {0, 10, 30} m during training.
+- **M4 Poisoning:** π ∈ {0, 0.05, 0.1, 0.2}.
+- **M5 Calibration validity:** the E1 control/mismatch suite with learned maps.
+
+**Kill criterion** (fixed before any pivot result): at N_train = 300, σ_c = 30 m, π = 0 and T = 30 s, the joint test must reach a binding radius:
+- ≤ 100 m, and
+- ≤ 2× the oracle's radius, and
+- smaller than learned-map localize-then-compare.
+
+If it fails, the RSSI approach is retired and timing-based binding (synchronized receivers) becomes the next spec.
+
+## 6. Simulator changes needed
+
+1. **Altitude.** The P0–P3 shadowing field does not depend on altitude. Training and test flights in M1–M5 share one altitude band (60 m ± 10 m). Altitude-dependent maps are future work, and P3 already showed high flights (120 m) are hard even for the oracle (139 m radius at 60 s).
+2. **Training-traffic generator:** honest flights with claimed positions = true + Gaussian error σ_c; adversarial training flights for M4.
+3. **Map estimator module and joint-trajectory detector module,** each unit-tested on noiseless fields: the map recovers the field, and the joint test recovers a known separation.
+
+## 7. Open decisions for review
+
+1. **Map source:** honest-majority Remote ID claims (default) vs. operator flight logs from a UTM/registry system. The latter would remove claim error but assumes data access.
+2. **N_train = 300 in the kill criterion.** Is ~300 compliant flights through one site's coverage a realistic training budget for Singapore traffic, or should the bar be lower?
+3. **Radius bar of 100 m.** P3's best case was 97–207 m; is 100 m the right "useful" threshold, or should it be tighter (e.g., 50 m)?
+
+## 8. Relation to existing work
+
+Radio-map (fingerprint) localization is established for indoor Wi-Fi and cellular positioning; the novelty claimed here is narrower:
+- using maps learned from Remote ID traffic itself;
+- using them for a binding test between two emitters under an adversary;
+- quantifying poisoning tolerance.
+
+A related-work check on radio-map learning from crowdsourced drone traffic is required before this spec is approved.
