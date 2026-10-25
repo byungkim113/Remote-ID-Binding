@@ -1,7 +1,7 @@
 # Design (draft): Remote ID airframe binding with learned per-site radio maps
 
 Date: 2026-10-24
-Status: DRAFT for review. Not approved.
+Status: DRAFT for review. Related-work check done (§8); three decisions open (§7).
 Follows: `2026-10-24-rid-airframe-binding-design.md` (P3 verdict FAIL, `docs/results/p3-results.md`)
 
 ## 1. Why this pivot
@@ -47,7 +47,9 @@ This uses shadowing as position information for each band separately. It needs n
 - localize-then-compare with model-only maps;
 - the oracle (true maps).
 
-**New baseline:** localize-then-compare with the *learned* maps, i.e. fingerprint localization of each emitter, then track distance. This tests whether the joint test adds anything beyond better localization.
+**New baselines:**
+- Localize-then-compare with the *learned* maps, i.e. fingerprint localization of each emitter, then track distance. This tests whether the joint test adds anything beyond better localization.
+- Claim verification with learned maps, in the style of GPS-Probe (§8): test M's RSSI against the learned map at M's own claimed position. Under A1/A2 the module reports its true position, so this check should pass the attack. Including it shows the binding gap directly, not by argument.
 
 ## 4. Map learning
 
@@ -86,11 +88,21 @@ If it fails, the RSSI approach is retired and timing-based binding (synchronized
 2. **N_train = 300 in the kill criterion.** Is ~300 compliant flights through one site's coverage a realistic training budget for Singapore traffic, or should the bar be lower?
 3. **Radius bar of 100 m.** P3's best case was 97–207 m; is 100 m the right "useful" threshold, or should it be tighter (e.g., 50 m)?
 
-## 8. Relation to existing work
+## 8. Relation to existing work (checked 2026-10-24)
 
-Radio-map (fingerprint) localization is established for indoor Wi-Fi and cellular positioning; the novelty claimed here is narrower:
-- using maps learned from Remote ID traffic itself;
-- using them for a binding test between two emitters under an adversary;
-- quantifying poisoning tolerance.
+- **Learning from broadcast traffic to verify aircraft positions is established for ADS-B.**
+  - GPS-Probe trains on RSSI and server timestamps of ADS-B messages from many crowdsourced ground sensors to estimate true aircraft position and flag GPS spoofing (IEEE MDM 2019; extended as "GPS spoofed or not? Exploiting RSSI and TSS in crowdsourced air traffic control data," *Distributed and Parallel Databases*, 2020, https://link.springer.com/article/10.1007/s10619-020-07302-1).
+  - Crowd-GPS-Sec (Jansen et al., IEEE S&P 2018) detects and localizes GPS spoofing from ADS-B time of arrival on crowdsourced sensors.
+  - "Trust the Crowd" applies wireless witnessing to ADS-B surveillance.
 
-A related-work check on radio-map learning from crowdsourced drone traffic is required before this spec is approved.
+  All three verify one emitter's position claim.
+- **Radio maps for UAVs are studied for communications,** not security: UAV-aided radio-map construction (arXiv 2107.10574), channel knowledge maps for cellular-connected UAVs (arXiv 2409.00016), and route-level low-altitude radio maps transferred from ground crowdsourced data (arXiv 2602.10736).
+- **Crowdsourced indoor radio maps** handle noisy location labels (e.g. RCILS, Sensors 2017), and adversarial attacks on fingerprint localization are studied indoors.
+- **Remote ID physical-layer checks** (P0 notes): GhostBuster, arXiv 2607.19650, and arXiv 2602.23760 verify Remote ID position or motion claims for one emitter.
+
+**Novelty claimed after this check:**
+- binding *two* emitters on one airframe against an adversary whose position claims are true, a case claim-verification methods pass by construction;
+- doing so in low-altitude urban drone traffic, with the two emitters on different bands;
+- quantifying how much poisoned training traffic the learned maps tolerate in this setting.
+
+Learning maps from broadcast traffic is **not** claimed as new.
