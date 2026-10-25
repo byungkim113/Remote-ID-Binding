@@ -18,7 +18,7 @@ from matplotlib.ticker import FixedLocator, NullLocator, ScalarFormatter  # noqa
 STYLE = {
     "proposed": {"color": "#2a78d6", "marker": "o", "label": "Cross-receiver consistency (P3)"},
     "baseline": {"color": "#eb6834", "marker": "s", "label": "Localize-then-compare (model)"},
-    "oracle": {"color": "#1baf7a", "marker": "^", "label": "Oracle (true radio map)"},
+    "oracle": {"color": "#1baf7a", "marker": "^", "label": "Map oracle (true radio map, no timing)"},
     "joint": {"color": "#eda100", "marker": "D", "label": "Joint path test (learned maps)"},
     "map_localize": {"color": "#e87ba4", "marker": "v", "label": "Localize-then-compare (learned maps)"},
     "claim_check": {"color": "#008300", "marker": "P", "label": "Claim check (learned maps)"},
