@@ -1,0 +1,14 @@
+# F6: calibration validity of the fused, hybrid, and pure-timing detectors (control only).
+name: f6_calibration
+base: {map_n_train: 300, hyb_enabled: true, hyb_label_source: tdoa, hyb_track_r95_m: 10.0}
+attack: {kind: follower}
+seps_m: []
+windows_s: [10, 30, 60]
+p_fa: 0.01
+n_null: 4000
+n_alt: 0
+n_env: 400
+n_min: 2000
+seed: 20261131
+tests:
+  - {name: control, overrides: {}}

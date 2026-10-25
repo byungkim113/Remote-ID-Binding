@@ -105,6 +105,40 @@ def hybrid_markdown(v: dict) -> str:
     return "\n".join(lines) + "\n"
 
 
+def _fused_point(res: dict, wi: int, r_max: float, oracle_factor: float) -> dict:
+    rad = lambda d: res[d]["windows"][wi]["radius_m"]  # noqa: E731
+    checks = {
+        "radius_le_max": rad("fused_50") <= r_max,
+        "within_oracle_factor": rad("fused_50") <= oracle_factor * rad("oracle"),
+        "strictly_better_50": rad("fused_50") < min(rad("hybrid"), rad("tdoa_only_50")),
+    }
+    for r in (15, 50, 150):
+        bound = 1.10 * min(rad("hybrid"), rad(f"tdoa_only_{r}"))
+        checks[f"never_worse_{r}"] = rad(f"fused_{r}") <= bound
+    radii = {d: rad(d) for d in res if d.startswith(("fused_", "tdoa_only_")) or d in ("hybrid", "oracle")}
+    return {"checks": checks, "radii": radii, "pass": all(checks.values())}
+
+
+def fused_verdict(summary: dict, window_s: float, r_max: float, oracle_factor: float) -> dict:
+    """Fused kill criterion (fused spec §4): gating on the base point (F1) and the tau = 5 s point (F2)."""
+    wi = summary["windows_s"].index(window_s)
+    base = next(e for e in summary["entries"] if e["axis"] == "base")
+    corr = next(e for e in summary["entries"] if e["axis"] == "hyb_tdoa_tau_s" and e["value"] == 5.0)
+    points = {"base": _fused_point(base["results"], wi, r_max, oracle_factor), "tau_5s": _fused_point(corr["results"], wi, r_max, oracle_factor)}
+    return {"window_s": window_s, "r_max": r_max, "oracle_factor": oracle_factor, "points": points, "pass": all(p["pass"] for p in points.values())}
+
+
+def fused_markdown(v: dict) -> str:
+    lines = [f"# Fused kill-criterion verdict: {'PASS' if v['pass'] else 'FAIL'}", "", f"T = {v['window_s']} s; gating points F1 (independent TDOA errors) and F2 (AR(1), tau 5 s).", ""]
+    for name, p in v["points"].items():
+        lines += [f"## {name}: {'PASS' if p['pass'] else 'FAIL'}", "", "| check | pass |", "|---|---|"]
+        lines += [f"| {k} | {ok} |" for k, ok in p["checks"].items()]
+        lines += ["", "| detector | radius (m) |", "|---|---|"] + [f"| {d} | {r:.1f} |" for d, r in sorted(p["radii"].items())] + [""]
+    if not v["pass"]:
+        lines += ["Per spec: use the better single tool for the measured timing accuracy; write up as is."]
+    return "\n".join(lines) + "\n"
+
+
 def to_markdown(v: dict, rho_los: float, rho_nlos: float) -> str:
     head = "PASS" if v["pass"] else "FAIL"
     lines = [
@@ -131,13 +165,18 @@ def main(argv=None) -> None:
     ap.add_argument("summary", help="results/e2/<run>/summary.json")
     ap.add_argument("--window-s", type=float, default=30.0)
     ap.add_argument("--factor", type=float, default=None, help="radius ratio bar; default 2.0, or 1.5 in hybrid mode (hybrid spec §5)")
-    ap.add_argument("--mode", choices=("binding", "map", "hybrid"), default="binding")
+    ap.add_argument("--mode", choices=("binding", "map", "hybrid", "fused"), default="binding")
     ap.add_argument("--r-max", type=float, default=100.0, help="map mode: radius bar in metres")
     args = ap.parse_args(argv)
     if args.factor is None:
-        args.factor = 1.5 if args.mode == "hybrid" else 2.0
+        args.factor = 1.5 if args.mode in ("hybrid", "fused") else 2.0
     path = Path(args.summary)
     summary = json.loads(path.read_text())
+    if args.mode == "fused":
+        md = fused_markdown(fused_verdict(summary, args.window_s, args.r_max, args.factor))
+        (path.parent / "verdict_fused.md").write_text(md)
+        print(md)
+        return
     if args.mode == "hybrid":
         md = hybrid_markdown(hybrid_verdict(summary, args.window_s, args.r_max, args.factor))
         (path.parent / "verdict_hybrid.md").write_text(md)

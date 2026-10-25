@@ -22,7 +22,10 @@ STYLE = {
     "joint": {"color": "#eda100", "marker": "D", "label": "Joint path test (learned maps)"},
     "map_localize": {"color": "#e87ba4", "marker": "v", "label": "Localize-then-compare (learned maps)"},
     "claim_check": {"color": "#008300", "marker": "P", "label": "Claim check (learned maps)"},
-    "hybrid": {"color": "#4a3aa7", "marker": "X", "label": "Hybrid: TDOA airframe track + learned map"},
+    "hybrid": {"color": "#4a3aa7", "marker": "X", "ls": "--", "label": "Hybrid: TDOA airframe track + learned map"},
+    # Ninth entity: the palette has eight hues, so the fused test shares the hybrid's
+    # violet and is told apart by line style and marker (composite encoding).
+    "fused_50": {"color": "#4a3aa7", "marker": "h", "ls": "-", "label": "Fused: hybrid + module timing (r95 50 m)"},
     "tdoa_only_50": {"color": "#e34948", "marker": "*", "label": "Pure timing (module fix r95 50 m)"},
 }
 # Hybrid summaries carry ten detectors; figures show the six the comparison needs
@@ -30,8 +33,11 @@ STYLE = {
 HYBRID_FIGURE = ("proposed", "oracle", "joint", "hybrid", "tdoa_only_50", "claim_check")
 
 
+FUSED_FIGURE = ("proposed", "oracle", "joint", "hybrid", "tdoa_only_50", "fused_50")
+
+
 def shown(results: dict) -> list[str]:
-    keys = HYBRID_FIGURE if "hybrid" in results else tuple(STYLE)
+    keys = FUSED_FIGURE if "fused_50" in results else HYBRID_FIGURE if "hybrid" in results else tuple(STYLE)
     return [d for d in keys if d in results]
 INK, MUTED, GRID = "#1f1f1e", "#6b6a64", "#e4e3dd"
 # Vertical label offsets (points) so direct labels of coinciding lines stay readable.
@@ -58,7 +64,7 @@ def plot_pd_curves(summary: dict, entry: int, target_pd: float, out: Path) -> No
             st = STYLE[d]
             r = res[d]["windows"][wi]
             ax.fill_between(seps, r["pd_ci_lo"], r["pd_ci_hi"], color=st["color"], alpha=0.12, linewidth=0)
-            ax.plot(seps, r["pd"], color=st["color"], marker=st["marker"], markersize=6, linewidth=1.5)
+            ax.plot(seps, r["pd"], color=st["color"], marker=st["marker"], markersize=6, linewidth=1.5, linestyle=st.get("ls", "-"))
             if len(shown(res)) <= MAX_DIRECT_LABELS:
                 ax.annotate(d, (seps[-1], r["pd"][-1]), xytext=(4, LABEL_DY[d]), textcoords="offset points", color=INK, fontsize=8, va="center")
         ax.axhline(target_pd, color=MUTED, linestyle="--", linewidth=0.8)
@@ -72,7 +78,7 @@ def plot_pd_curves(summary: dict, entry: int, target_pd: float, out: Path) -> No
         ax.set_xlabel("Module carrier separation d (m)", color=INK)
         _axes_style(ax)
     axes[0].set_ylabel("Detection rate P_D", color=INK)
-    handles = [plt.Line2D([], [], color=STYLE[d]["color"], marker=STYLE[d]["marker"], label=STYLE[d]["label"]) for d in shown(res)]
+    handles = [plt.Line2D([], [], color=STYLE[d]["color"], marker=STYLE[d]["marker"], linestyle=STYLE[d].get("ls", "-"), label=STYLE[d]["label"]) for d in shown(res)]
     fig.legend(handles=handles, loc="lower center", ncol=3, frameon=False, fontsize=8)
     fig.tight_layout(rect=(0, 0.08 if len(handles) <= 3 else 0.14, 1, 1))
     fig.savefig(out, dpi=200)
@@ -99,7 +105,7 @@ def plot_radius_sweep(summary: dict, axis: str, window_s: float, out: Path) -> N
             unreached.append(not math.isfinite(r))
         order = sorted(range(len(xs)), key=lambda i: xs[i])
         xs, ys, unreached = [xs[i] for i in order], [ys[i] for i in order], [unreached[i] for i in order]
-        ax.plot(xs, ys, color=st["color"], linewidth=1.5)
+        ax.plot(xs, ys, color=st["color"], linewidth=1.5, linestyle=st.get("ls", "-"))
         for x, y, u in zip(xs, ys, unreached):
             ax.plot(x, y, marker=st["marker"], markersize=7, color=st["color"], markerfacecolor="white" if u else st["color"])
         if not wide:
@@ -107,7 +113,7 @@ def plot_radius_sweep(summary: dict, axis: str, window_s: float, out: Path) -> N
     ax.axhline(cap, color=MUTED, linestyle=":", linewidth=0.8)
     if wide:
         ax.legend(
-            handles=[plt.Line2D([], [], color=STYLE[d]["color"], marker=STYLE[d]["marker"], label=STYLE[d]["label"]) for d in keep],
+            handles=[plt.Line2D([], [], color=STYLE[d]["color"], marker=STYLE[d]["marker"], linestyle=STYLE[d].get("ls", "-"), label=STYLE[d]["label"]) for d in keep],
             fontsize=7, frameon=False, loc="upper left", bbox_to_anchor=(1.0, 1.0),
         )
     ax.set_yscale("log")

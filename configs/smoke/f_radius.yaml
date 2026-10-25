@@ -1,0 +1,12 @@
+base: {extent_m: 400.0, grid_res_m: 4.0, n_receivers: 5, duration_s: 20.0, localizer_res_m: 20.0, map_n_train: 20, map_n_holdout: 5, map_res_m: 10.0, map_bandwidth_m: 10.0, hyb_enabled: true, hyb_label_source: tdoa}
+attack: {kind: follower}
+sweep: {hyb_tdoa_tau_s: [5.0], hyb_track_r95_m: [30.0]}
+seps_m: [0, 40, 160]
+windows_s: [10, 20]
+p_fa: 0.1
+target_pd: 0.9
+n_null: 60
+n_alt: 30
+n_env: 3
+n_min: 50
+seed: 1

@@ -57,3 +57,31 @@ def test_hybrid_verdict_applies_spec_conditions():
     assert hybrid_verdict(summary(80.0, 50.0, 200.0, 200.0), 30, 100.0, 1.5)["checks"]["within_oracle_factor"] is False
     assert hybrid_verdict(summary(60.0, 45.0, 55.0, 200.0), 30, 100.0, 1.5)["checks"]["beats_joint_and_tdoa"] is False
     assert hybrid_verdict(summary(60.0, 45.0, 90.0, 50.0), 30, 100.0, 1.5)["checks"]["beats_joint_and_tdoa"] is False
+
+
+def test_fused_verdict_gates_on_both_error_models():
+    import math as m
+
+    from ridbind.experiments.verdict import fused_verdict
+
+    def entry(axis, value, fused, hyb=60.0, oracle=45.0, tdoa=(10.0, 35.0, 90.0)):
+        w = lambda r: {"windows": [{"radius_m": r}]}  # noqa: E731
+        res = {"oracle": w(oracle), "hybrid": w(hyb)}
+        for r, t, f in zip((15, 50, 150), tdoa, fused):
+            res[f"tdoa_only_{r}"] = w(t)
+            res[f"fused_{r}"] = w(f)
+        return {"axis": axis, "value": value, "cfg": {"hyb_tdoa_tau_s": value or 0.0}, "results": res}
+
+    good = (10.5, 30.0, 55.0)
+    s = {"windows_s": [30], "entries": [entry("base", None, good), entry("hyb_tdoa_tau_s", 5.0, good)]}
+    assert fused_verdict(s, 30, 100.0, 1.5)["pass"] is True
+    # Fails the strict improvement at r = 50 on the correlated point only.
+    s2 = {"windows_s": [30], "entries": [entry("base", None, good), entry("hyb_tdoa_tau_s", 5.0, (10.5, 36.0, 55.0))]}
+    v2 = fused_verdict(s2, 30, 100.0, 1.5)
+    assert v2["pass"] is False and v2["points"]["base"]["pass"] is True
+    # Exceeds 1.10 x the better component at r = 15.
+    s3 = {"windows_s": [30], "entries": [entry("base", None, (12.0, 30.0, 55.0)), entry("hyb_tdoa_tau_s", 5.0, good)]}
+    assert fused_verdict(s3, 30, 100.0, 1.5)["points"]["base"]["checks"]["never_worse_15"] is False
+    # Infinite components make condition 2 hold automatically.
+    s4 = {"windows_s": [30], "entries": [entry("base", None, (m.inf, 30.0, 55.0), tdoa=(m.inf, 35.0, 90.0), hyb=m.inf), entry("hyb_tdoa_tau_s", 5.0, good)]}
+    assert fused_verdict(s4, 30, 100.0, 1.5)["points"]["base"]["checks"]["never_worse_15"] is True

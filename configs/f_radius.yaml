@@ -1,0 +1,17 @@
+# F1-F5: fused binding (fused spec 2026-10-25). Gating points listed first: base (F1) and tau 5 s (F2).
+base: {map_n_train: 300, hyb_enabled: true, hyb_label_source: tdoa, hyb_track_r95_m: 10.0, hyb_tdoa_tau_s: 0.0}
+attack: {kind: follower, lag_s: 0.0, jitter_m: 0.0}
+sweep:
+  hyb_tdoa_tau_s: [5.0]
+  hyb_track_r95_m: [3.0, 30.0]
+  hyb_label_source: [claim]
+  map_n_train: [100]
+seps_m: [0, 5, 10, 20, 40, 80, 160, 320]
+windows_s: [10, 30, 60]
+p_fa: 0.01
+target_pd: 0.9
+n_null: 4000
+n_alt: 300
+n_env: 400
+n_min: 2000
+seed: 20261130
