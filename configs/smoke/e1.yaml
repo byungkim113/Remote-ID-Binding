@@ -1,0 +1,14 @@
+name: e1_smoke
+base: {extent_m: 400.0, grid_res_m: 4.0, n_receivers: 5, duration_s: 20.0, localizer_res_m: 20.0}
+attack: {kind: follower}
+seps_m: [40]
+windows_s: [20]
+p_fa: 0.1
+n_null: 60
+n_alt: 30
+n_env: 3
+n_min: 50
+seed: 1
+tests:
+  - {name: control, overrides: {}}
+  - {name: rx_pos_error_20m, overrides: {rx_pos_error_m: 20.0}}

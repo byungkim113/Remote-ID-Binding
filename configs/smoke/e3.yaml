@@ -1,0 +1,11 @@
+base: {extent_m: 400.0, grid_res_m: 4.0, n_receivers: 5, duration_s: 20.0, localizer_res_m: 20.0}
+attack: {kind: follower}
+attacks:
+  - {name: A0_ground, attack: {kind: ground_static}}
+  - {name: A1_40m, attack: {kind: follower, sep_m: 40.0}}
+p_fa: 0.1
+drift: 0.5
+n_null: 60
+n_alt: 30
+n_env: 3
+seed: 1
