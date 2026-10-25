@@ -5,7 +5,7 @@ import numpy as np
 
 from ridbind.config import AttackConfig, SimConfig, attack_config_from_dict, sim_config_from_dict
 from ridbind.detectors.calibration import alarm_rate, bootstrap_rate_interval, threshold, wilson_interval
-from ridbind.experiments.engine import DETECTORS, window_stats
+from ridbind.experiments.engine import window_stats
 
 
 def base_and_attack(spec: dict) -> tuple[SimConfig, AttackConfig]:
@@ -20,7 +20,7 @@ def null_attack(attack: AttackConfig) -> AttackConfig:
 def thresholds(null_series: dict, cfg: SimConfig, windows, p_fa: float, n_min: int) -> dict:
     """{detector: [threshold per window]}."""
     out = {}
-    for d in DETECTORS:
+    for d in null_series:
         w = window_stats(null_series[d], cfg, windows)
         out[d] = [threshold(w[:, i], p_fa, n_min) for i in range(len(windows))]
     return out
@@ -46,7 +46,7 @@ def rates(
     trials as independent and the threshold as known, and is too narrow here.
     """
     out = {}
-    for d in DETECTORS:
+    for d in series:
         w = window_stats(series[d], cfg, windows)
         nw = window_stats(null_series[d], cfg, windows)
         row = []

@@ -7,7 +7,7 @@ import numpy as np
 
 from ridbind.config import attack_config_from_dict, load_yaml
 from ridbind.experiments.common import base_and_attack, null_attack
-from ridbind.experiments.engine import DETECTORS, Run, simulate
+from ridbind.experiments.engine import Run, detector_names, simulate
 from ridbind.experiments.io import make_run_dir, write_json
 
 
@@ -36,7 +36,7 @@ def evaluate(spec: dict, workers: int) -> dict:
     runs += [Run(name, a, spec["n_alt"], i + 2) for i, (name, a) in enumerate(attacks)]
     res = simulate(base, runs, spec["n_env"], spec["seed"], workers)
     out = {}
-    for d in DETECTORS:
+    for d in detector_names(base):
         fit = res["null_fit"][d]
         mu0, sd0 = float(np.nanmean(fit)), float(np.nanstd(fit))
         cal = cusum_paths(res["null_cal"][d], mu0, sd0, spec["drift"])
@@ -64,7 +64,7 @@ def main(argv=None) -> None:
     out_dir = make_run_dir(args.out, "e3", spec)
     r = evaluate(spec, args.workers)
     write_json(out_dir / "summary.json", r)
-    for d in DETECTORS:
+    for d in detector_names(base):
         print(d, {k: v["frac_detected"] for k, v in r[d]["attacks"].items()})
     print(f"wrote {out_dir / 'summary.json'}")
 

@@ -9,14 +9,22 @@ import numpy as np
 from ridbind.channel.antenna import random_pattern
 from ridbind.channel.simulate import observe
 from ridbind.config import AttackConfig, SimConfig
-from ridbind.detectors.binning import pairwise_diffs
+from ridbind.detectors.binning import bin_centers, pairwise_diffs
+from ridbind.detectors.joint import MapDetector
 from ridbind.detectors.localize import Localizer, track_distance_series
 from ridbind.detectors.statistics import consistency_series, oracle_series, window_stat
+from ridbind.maps.learn import learn_maps
+from ridbind.maps.training import claimed_track, training_flights
 from ridbind.scenario.environment import Environment, make_environment
 from ridbind.trajectories.attacks import module_trajectory
 from ridbind.trajectories.paths import random_waypoints, waypoint_path
 
 DETECTORS = ("proposed", "baseline", "oracle")
+MAP_DETECTORS = ("joint", "map_localize", "claim_check")
+
+
+def detector_names(cfg: SimConfig) -> tuple[str, ...]:
+    return DETECTORS + (MAP_DETECTORS if cfg.map_n_train > 0 else ())
 
 
 @dataclass(frozen=True)
@@ -29,7 +37,7 @@ class Run:
     stream: int
 
 
-def run_trial(rng, env: Environment, cfg: SimConfig, attack: AttackConfig, localizer: Localizer) -> dict:
+def run_trial(rng, env: Environment, cfg: SimConfig, attack: AttackConfig, localizer: Localizer, mapdet: MapDetector | None = None) -> dict:
     """Per-bin series for each detector from one simulated flight."""
     wps = random_waypoints(rng, cfg.extent_m, cfg.n_waypoints, cfg.altitude_m)
     drone = waypoint_path(wps, cfg.speed_mps, cfg.dt_s, cfg.duration_s)
@@ -38,11 +46,16 @@ def run_trial(rng, env: Environment, cfg: SimConfig, attack: AttackConfig, local
     obs_m = observe(rng, env, cfg, module, "M", random_pattern(rng, cfg.antenna_sigma_db), attack.ptx_jitter_db)
     d_m = pairwise_diffs(obs_m, cfg.bin_s, cfg.duration_s)
     d_a = pairwise_diffs(obs_a, cfg.bin_s, cfg.duration_s)
-    return {
+    out = {
         "proposed": consistency_series(d_m, d_a),
         "baseline": track_distance_series(localizer.locate(d_m), localizer.locate(d_a)),
         "oracle": oracle_series(env, cfg, drone, d_m),
     }
+    if mapdet is not None:
+        # The module reports its own (true) position with Remote ID error.
+        claimed = claimed_track(rng, module, cfg).at(bin_centers(cfg.bin_s, cfg.duration_s))
+        out.update(mapdet.series(d_m, d_a, claimed[:, :2]))
+    return out
 
 
 def _split(n: int, parts: int) -> np.ndarray:
@@ -65,14 +78,21 @@ def _env_job(args):
         # The localizer only knows the surveyed receiver positions.
         rx_known[:, :2] += env_rng.normal(0, cfg.rx_pos_error_m, size=(len(env.rx), 2))
     loc = Localizer(rx_known, cfg, cfg.altitude_m)
+    mapdet = None
+    if cfg.map_n_train > 0:
+        # Maps are learned once per site from its routine traffic, before any test flight.
+        train_rng = np.random.default_rng(np.random.SeedSequence([seed, env_idx, 999_999]))
+        flights = training_flights(train_rng, env, cfg, cfg.map_n_train)
+        holdout = training_flights(train_rng, env, cfg.replace(map_poison_frac=0.0), cfg.map_n_holdout)
+        mapdet = MapDetector(learn_maps(flights, holdout, cfg, rx_known), cfg)
     result = {}
     for run in runs:
         n = int(_split(run.n_trials, n_env)[env_idx])
         rng = np.random.default_rng(np.random.SeedSequence([seed, env_idx, run.stream]))
-        out = [run_trial(rng, env, cfg, run.attack, loc) for _ in range(n)]
+        out = [run_trial(rng, env, cfg, run.attack, loc, mapdet) for _ in range(n)]
         n_bins = int(np.ceil(cfg.duration_s / cfg.bin_s))
         result[run.name] = {
-            d: np.stack([o[d] for o in out]) if out else np.empty((0, n_bins)) for d in DETECTORS
+            d: np.stack([o[d] for o in out]) if out else np.empty((0, n_bins)) for d in detector_names(cfg)
         }
     return result
 
@@ -90,7 +110,7 @@ def simulate(cfg: SimConfig, runs: list[Run], n_env: int, seed: int, workers: in
     else:
         parts = [_env_job(j) for j in jobs]
     return {
-        r.name: {d: np.concatenate([p[r.name][d] for p in parts]) for d in DETECTORS} for r in runs
+        r.name: {d: np.concatenate([p[r.name][d] for p in parts]) for d in detector_names(cfg)} for r in runs
     }
 
 

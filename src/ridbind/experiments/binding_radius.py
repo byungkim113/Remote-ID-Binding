@@ -8,7 +8,7 @@ import numpy as np
 
 from ridbind.config import load_yaml
 from ridbind.experiments.common import base_and_attack, null_attack, rates, thresholds
-from ridbind.experiments.engine import DETECTORS, Run, simulate, trial_envs
+from ridbind.experiments.engine import Run, simulate, trial_envs
 from ridbind.experiments.io import make_run_dir, write_json
 
 
@@ -44,7 +44,7 @@ def evaluate_config(cfg, attack, spec: dict, workers: int) -> dict:
         for s in seps
     }
     out = {}
-    for d in DETECTORS:
+    for d in thr:
         det = {"threshold": thr[d], "windows": []}
         for i, w in enumerate(windows):
             pd = [per_sep[s][d][i]["rate"] for s in seps]
@@ -88,7 +88,7 @@ def main(argv=None) -> None:
     for axis, value, cfg in sweep_points(base, spec.get("sweep", {})):
         r = evaluate_config(cfg, attack, spec, args.workers)
         entries.append({"axis": axis, "value": value, "cfg": dataclasses.asdict(cfg), "results": r})
-        radii = {d: r[d]["windows"][-1]["radius_m"] for d in DETECTORS}
+        radii = {d: round(r[d]["windows"][-1]["radius_m"], 1) for d in r}
         print(f"{axis}={value}: radius at {spec['windows_s'][-1]} s {radii}", flush=True)
         write_json(out_dir / "summary.json", {"seps_m": spec["seps_m"], "windows_s": spec["windows_s"], "entries": entries})
     print(f"wrote {out_dir / 'summary.json'}")

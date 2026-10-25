@@ -48,3 +48,14 @@ def test_trial_envs_match_simulate_order():
     assert e.tolist() == [0, 0, 0, 1, 1, 2, 2]
     r = simulate(SMALL, [Run("x", AttackConfig(), 7, 0)], n_env=3, seed=3)
     assert r["x"]["proposed"].shape[0] == len(e)
+
+
+def test_map_detectors_appear_only_when_maps_are_trained():
+    from ridbind.experiments.engine import MAP_DETECTORS, detector_names
+
+    assert detector_names(SMALL) == DETECTORS
+    cfg = SMALL.replace(map_n_train=5, map_n_holdout=2, map_res_m=20.0, map_bandwidth_m=20.0)
+    assert detector_names(cfg) == DETECTORS + MAP_DETECTORS
+    r = simulate(cfg, _runs(2), n_env=1, seed=3)
+    for d in DETECTORS + MAP_DETECTORS:
+        assert r["far"][d].shape == (2, 10)
