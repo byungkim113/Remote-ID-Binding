@@ -52,6 +52,19 @@ class SimConfig:
     # Detection
     bin_s: float = 1.0
     localizer_res_m: float = 10.0
+    # Learned radio maps (0 training flights disables the map-based detectors)
+    map_n_train: int = 0
+    map_n_holdout: int = 20
+    map_claim_r95_m: float = 30.0  # Remote ID horizontal error, 95% radius (FAA: 100 ft)
+    map_claim_tau_s: float = 30.0  # correlation time of the claim error
+    map_alt_jitter_m: float = 10.0  # training flights fly altitude +/- this
+    map_ptx_spread_db: float = 3.0  # per-flight transmit-power spread of training drones
+    map_bandwidth_m: float = 5.0  # Gaussian smoothing of binned residuals
+    map_poison_frac: float = 0.0
+    map_poison_offset_m: float = 200.0  # poisoned flights shift their claimed track by this
+    map_robust: bool = True  # drop training flights whose residuals are outliers
+    map_res_m: float = 5.0  # radio-map and trajectory-fit grid
+    track_vmax_mps: float = 20.0  # speed limit for trajectory fits
 
     def replace(self, **changes) -> "SimConfig":
         return dataclasses.replace(self, **changes)

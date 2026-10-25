@@ -12,7 +12,7 @@ def _horizontal_unit(rng) -> np.ndarray:
     return np.array([np.cos(a), np.sin(a), 0.0])
 
 
-def _ou_noise(rng, t, std, tau_s=2.0) -> np.ndarray:
+def ou_noise(rng, t, std, tau_s=2.0) -> np.ndarray:
     """Ornstein-Uhlenbeck position jitter (N, 3) with stationary std per horizontal axis."""
     out = np.zeros((len(t), 3))
     if std <= 0:
@@ -35,7 +35,7 @@ def module_trajectory(rng, drone: Trajectory, attack: AttackConfig, cfg: SimConf
         pos = np.tile(p, (len(drone.t), 1))
     elif attack.kind == "follower":
         lagged = drone.at(np.maximum(drone.t - attack.lag_s, drone.t[0]))
-        pos = lagged + attack.sep_m * _horizontal_unit(rng) + _ou_noise(rng, drone.t, attack.jitter_m)
+        pos = lagged + attack.sep_m * _horizontal_unit(rng) + ou_noise(rng, drone.t, attack.jitter_m)
     else:
         raise ValueError(f"unknown attack kind {attack.kind!r}")
     return Trajectory(t=drone.t.copy(), pos=pos)

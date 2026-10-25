@@ -18,3 +18,8 @@ def test_from_dict_rejects_unknown_keys():
 def test_replace_returns_new_config():
     a = AttackConfig(kind="follower")
     assert a.replace(sep_m=5.0).sep_m == 5.0 and a.sep_m == 0.0
+
+
+def test_map_detectors_are_off_by_default():
+    assert SimConfig().map_n_train == 0
+    assert SimConfig().map_res_m < SimConfig().localizer_res_m
