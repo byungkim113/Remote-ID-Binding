@@ -109,3 +109,31 @@ def test_fused_uses_timing_when_the_map_is_uninformative():
     near = det.series(nan, nan, np.zeros((4, 2)), airframe_fix_xy=air, module_fix_xy={15.0: air})
     far = det.series(nan, nan, np.zeros((4, 2)), airframe_fix_xy=air, module_fix_xy={15.0: air + [90.0, 0.0]})
     assert abs(near["fused_15"].sum()) < 1e-6 and far["fused_15"].sum() > 50.0
+
+
+def test_whitened_nll_equals_proper_rank_k_minus_1_likelihood():
+    k, n, u = 6, 8, 0.7
+    rng = np.random.default_rng(3)
+    maps = {b: RadioMap(band=b, res_m=10.0, mean=rng.normal(-80, 6, (k, n, n)), var=np.full((k, n, n), u / 2), sigma_d2=0.0) for b in ("M", "A")}
+    det = MapDetector(maps, SimConfig(map_res_m=10.0, map_nll_whiten=True))
+    i, j = np.triu_indices(k, 1)
+    mu = maps["M"].mean.reshape(k, -1)
+    y = rng.normal(-80, 6, size=k)  # per-receiver levels in one bin
+    d = (y[i] - y[j])[None, :]
+    got, _ = det.nll(d, "M")
+    e = y[:, None] - mu  # (k, C) per-receiver residuals at each cell
+    ec = e - e.mean(axis=0)
+    # Pair variance is var_i + var_j = u; per-receiver variance in the proper form is u/2.
+    want = 0.5 * np.sum(ec**2, axis=0) / (u / 2) + 0.5 * (k - 1) * np.log(u)
+    assert np.allclose(got[0], want)
+
+
+def test_whitening_counts_only_receivers_heard():
+    k, n = 6, 5
+    maps = {b: RadioMap(band=b, res_m=10.0, mean=np.zeros((k, n, n)), var=np.full((k, n, n), 0.5), sigma_d2=0.0) for b in ("M", "A")}
+    plain = MapDetector(maps, SimConfig(map_res_m=10.0))
+    white = MapDetector(maps, SimConfig(map_res_m=10.0, map_nll_whiten=True))
+    i, j = np.triu_indices(k, 1)
+    d = np.where((i < 3) & (j < 3), 1.0, np.nan)[None, :]  # only receivers 0-2 heard
+    ratio = white.nll(d, "M")[0] / plain.nll(d, "M")[0]
+    assert np.allclose(ratio, 2 / 3)

@@ -46,6 +46,11 @@ class MapDetector:
         self.corridor_m = cfg.hyb_track_r95_m + cfg.map_res_m
         k = maps["M"].mean.shape[0]
         i, j = receiver_pairs(k)
+        self.whiten = cfg.map_nll_whiten
+        # Pair-to-receiver incidence, to count the receivers heard in each bin.
+        self._incidence = np.zeros((len(i), k))
+        self._incidence[np.arange(len(i)), i] = 1.0
+        self._incidence[np.arange(len(i)), j] = 1.0
         self.pred, self.var = {}, {}
         for b, m in maps.items():
             mean, var = m.mean.reshape(k, -1), m.var.reshape(k, -1)
@@ -61,6 +66,11 @@ class MapDetector:
         w = (~np.isnan(d)).astype(float)
         x = np.where(w > 0, d, 0.0)
         out = 0.5 * ((x**2) @ self._inv_v[band].T - 2.0 * x @ self._pred_over_v[band].T + w @ self._const[band].T)
+        if self.whiten:
+            # The P = K(K-1)/2 pair differences carry only K-1 independent residuals; with
+            # equal variances their summed NLL is K/2 times the proper one (fused v2 spec §2).
+            k_b = ((w @ self._incidence) > 0).sum(axis=1)
+            out *= np.where(k_b >= 2, 2.0 / np.maximum(k_b, 1), 0.0)[:, None]
         return out, w.sum(axis=1).astype(int)
 
     def series(

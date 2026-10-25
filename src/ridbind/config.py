@@ -69,6 +69,7 @@ class SimConfig:
     hyb_label_source: str = "claim"  # "claim" (Remote ID positions) | "tdoa" (airframe TDOA fixes)
     hyb_track_r95_m: float = 10.0  # 95% horizontal error of a per-bin airframe TDOA fix
     hyb_tdoa_tau_s: float = 0.0  # correlation time of TDOA fix errors; 0 = independent per bin
+    map_nll_whiten: bool = False  # scale map NLL by 2/K_b (fused v2 spec): pairs are not independent
     track_vmax_mps: float = 20.0  # speed limit for trajectory fits
 
     def replace(self, **changes) -> "SimConfig":
