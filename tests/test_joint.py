@@ -137,3 +137,35 @@ def test_whitening_counts_only_receivers_heard():
     d = np.where((i < 3) & (j < 3), 1.0, np.nan)[None, :]  # only receivers 0-2 heard
     ratio = white.nll(d, "M")[0] / plain.nll(d, "M")[0]
     assert np.allclose(ratio, 2 / 3)
+
+
+def test_soft_anchor_detects_a_decoy_inside_the_old_hard_corridor():
+    path = [17, 18, 19, 20]
+    xy = np.array([[(c // 15) * 10.0, (c % 15) * 10.0] for c in path])
+    beside = [c + 1 for c in path]  # module one cell (10 m) from the airframe fixes
+    stats = {}
+    for soft in (False, True):
+        maps = _maps(k=6, n=15)
+        for m in maps.values():
+            m.var[:] = 1e-3
+            m.sigma_d2 = 0.01
+        det = MapDetector(maps, SimConfig(map_res_m=10.0, track_vmax_mps=10.0, hyb_track_r95_m=10.0, hyb_soft_anchor=soft))
+        km = maps["M"].mean.reshape(6, -1)
+        i, j = np.triu_indices(6, 1)
+        d_m = np.array([km[i, c] - km[j, c] for c in beside])
+        mfix = {50.0: np.array([[(c // 15) * 10.0, (c % 15) * 10.0] for c in beside])}
+        stats[soft] = det.series(d_m, d_m * np.nan, np.zeros((4, 2)), airframe_fix_xy=xy, module_fix_xy=mfix)
+    # Hard corridor (radius 10 + 10 = 20 m) gives the 10 m decoy zero cost under H0.
+    assert abs(stats[False]["hybrid"].sum()) < 1e-6 and abs(stats[False]["fused_50"].sum()) < 1e-6
+    # Soft anchor: 10 m from a fix with sigma = 10/2.448 m costs 0.5*100/16.7 ~ 3 per bin.
+    assert stats[True]["hybrid"].sum() > 8.0 and stats[True]["fused_50"].sum() > 8.0
+
+
+def test_soft_anchor_zero_when_module_sits_on_the_fixes():
+    det, km, i, j = _noiseless_det()
+    det = MapDetector(det.maps, SimConfig(map_res_m=10.0, track_vmax_mps=10.0, hyb_track_r95_m=10.0, hyb_soft_anchor=True))
+    path = [17, 18, 19, 20]
+    xy = np.array([[(c // 15) * 10.0, (c % 15) * 10.0] for c in path])
+    d_m = np.array([km[i, c] - km[j, c] for c in path])
+    out = det.series(d_m, d_m * np.nan, np.zeros((4, 2)), airframe_fix_xy=xy, module_fix_xy={50.0: xy})
+    assert abs(out["hybrid"].sum()) < 1e-6 and abs(out["fused_50"].sum()) < 1e-6
