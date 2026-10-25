@@ -54,3 +54,39 @@ def test_joint_statistic_separates_known_tracks():
     bound = det.series(d_m, np.array([ka[i, c] - ka[j, c] for c in path]), np.zeros((4, 2)))["joint"]
     apart = det.series(d_m, np.array([ka[i, c] - ka[j, c] for c in far]), np.zeros((4, 2)))["joint"]
     assert abs(bound.sum()) < 1e-6 and apart.sum() > 100.0
+
+
+def _noiseless_det(r95=10.0):
+    maps = _maps(k=6, n=15)
+    for m in maps.values():
+        m.var[:] = 1e-3
+        m.sigma_d2 = 0.01
+    det = MapDetector(maps, SimConfig(map_res_m=10.0, track_vmax_mps=10.0, hyb_track_r95_m=r95))
+    km = maps["M"].mean.reshape(6, -1)
+    i, j = np.triu_indices(6, 1)
+    return det, km, i, j
+
+
+def test_hybrid_near_zero_when_module_is_on_the_fixed_airframe_track():
+    det, km, i, j = _noiseless_det()
+    path = [17, 18, 19, 20]
+    d_m = np.array([km[i, c] - km[j, c] for c in path])
+    fixes = np.array([[(c // 15) * 10.0, (c % 15) * 10.0] for c in path])  # cell centres
+    out = det.series(d_m, d_m * np.nan, np.zeros((4, 2)), airframe_fix_xy=fixes)
+    assert abs(out["hybrid"].sum()) < 1e-6
+
+
+def test_hybrid_large_when_module_is_outside_the_corridor():
+    det, km, i, j = _noiseless_det(r95=10.0)
+    path = [17, 18, 19, 20]
+    far = [c + 9 for c in path]  # 90 m away; corridor radius is 10 + 10 = 20 m
+    d_m = np.array([km[i, c] - km[j, c] for c in far])
+    fixes = np.array([[(c // 15) * 10.0, (c % 15) * 10.0] for c in path])
+    out = det.series(d_m, d_m * np.nan, np.zeros((4, 2)), airframe_fix_xy=fixes)
+    assert out["hybrid"].sum() > 100.0
+
+
+def test_no_hybrid_series_without_airframe_fixes():
+    det, km, i, j = _noiseless_det()
+    d = np.array([km[i, c] - km[j, c] for c in [17, 18]])
+    assert "hybrid" not in det.series(d, d, np.zeros((2, 2)))

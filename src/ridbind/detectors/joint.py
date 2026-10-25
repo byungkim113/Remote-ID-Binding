@@ -9,6 +9,10 @@ from ridbind.detectors.binning import receiver_pairs
 from ridbind.maps.learn import RadioMap
 
 
+# Finite stand-in for "forbidden" so cost differences never become inf - inf.
+_OUTSIDE_COST = 1e9
+
+
 def disk(radius: int) -> np.ndarray:
     r = np.arange(-radius, radius + 1)
     return (r[:, None] ** 2 + r[None, :] ** 2) <= radius**2
@@ -34,6 +38,11 @@ class MapDetector:
         self.n = maps["M"].n
         self.radius = int(np.ceil(cfg.track_vmax_mps * cfg.bin_s / cfg.map_res_m))
         self.maps = maps
+        res = maps["M"].res_m
+        c = np.arange(self.n * self.n)
+        self.cell_xy = np.column_stack([(c // self.n) * res, (c % self.n) * res])
+        # Hybrid corridor: a fix's 95% error radius plus one cell of grid quantization.
+        self.corridor_m = cfg.hyb_track_r95_m + cfg.map_res_m
         k = maps["M"].mean.shape[0]
         i, j = receiver_pairs(k)
         self.pred, self.var = {}, {}
@@ -53,7 +62,7 @@ class MapDetector:
         out = 0.5 * ((x**2) @ self._inv_v[band].T - 2.0 * x @ self._pred_over_v[band].T + w @ self._const[band].T)
         return out, w.sum(axis=1).astype(int)
 
-    def series(self, d_m: np.ndarray, d_a: np.ndarray, claimed_m_xy: np.ndarray) -> dict[str, np.ndarray]:
+    def series(self, d_m: np.ndarray, d_a: np.ndarray, claimed_m_xy: np.ndarray, airframe_fix_xy: np.ndarray | None = None) -> dict[str, np.ndarray]:
         nm, pm = self.nll(d_m, "M")
         na, pa = self.nll(d_a, "A")
         # Joint test: one shared path (H0) vs. separate paths (H1); per-bin increments
@@ -69,4 +78,13 @@ class MapDetector:
         # Claim check: does M's signal fit the map at M's own reported position?
         c = self.maps["M"].cells(claimed_m_xy)
         claim = np.where(pm > 0, nm[np.arange(len(c)), c] / np.maximum(pm, 1), np.nan)
-        return {"joint": joint, "map_localize": loc, "claim_check": claim}
+        out = {"joint": joint, "map_localize": loc, "claim_check": claim}
+        if airframe_fix_xy is not None:
+            # Hybrid: M's path confined to a corridor around the airframe's TDOA fixes (H0)
+            # vs. a free path (H1), both on the band-M map only.
+            d2 = np.sum((self.cell_xy[None, :, :] - airframe_fix_xy[:, None, :2]) ** 2, axis=-1)
+            outside = d2 > self.corridor_m**2
+            h0 = np.where(outside, nm + _OUTSIDE_COST, nm)
+            g = path_min_costs(h0, self.n, self.radius) - path_min_costs(nm, self.n, self.radius)
+            out["hybrid"] = np.diff(g, prepend=0.0)
+        return out
