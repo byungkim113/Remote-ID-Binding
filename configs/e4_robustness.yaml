@@ -1,0 +1,18 @@
+# E4: P_FA and P_D when antennas, channel model, or receiver survey differ from calibration.
+name: e4_robustness
+base: {}
+attack: {kind: follower}
+seps_m: [20, 80]
+windows_s: [30, 60]
+p_fa: 0.01
+n_null: 2000
+n_alt: 300
+n_env: 50
+n_min: 2000
+seed: 20261104
+tests:
+  - {name: control, overrides: {}}
+  - {name: antenna_sigma_4db, overrides: {antenna_sigma_db: 4.0}}
+  - {name: channel_model_mismatch, overrides: {pl_model: logdist, rician_k_db: 0.0}}
+  - {name: rx_survey_error_5m, overrides: {rx_pos_error_m: 5.0}}
+  - {name: rx_survey_error_20m, overrides: {rx_pos_error_m: 20.0}}

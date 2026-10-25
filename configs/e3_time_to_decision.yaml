@@ -1,0 +1,16 @@
+# E3: CUSUM time to decision per attacker class over a 60 s horizon.
+base: {}
+attack: {kind: follower}
+attacks:
+  - {name: A0_ground_relay, attack: {kind: ground_static}}
+  - {name: A1_decoy_20m, attack: {kind: follower, sep_m: 20.0}}
+  - {name: A1_decoy_40m, attack: {kind: follower, sep_m: 40.0}}
+  - {name: A1_decoy_80m, attack: {kind: follower, sep_m: 80.0}}
+  - {name: A2_formation_5m, attack: {kind: follower, sep_m: 5.0, lag_s: 1.0, jitter_m: 2.0}}
+  - {name: A2_formation_10m, attack: {kind: follower, sep_m: 10.0, lag_s: 2.0, jitter_m: 3.0}}
+p_fa: 0.01
+drift: 0.5
+n_null: 2000
+n_alt: 300
+n_env: 50
+seed: 20261103

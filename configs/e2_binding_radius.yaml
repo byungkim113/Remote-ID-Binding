@@ -1,0 +1,19 @@
+# E2: binding radius vs. receivers, shadowing decorrelation, cross-band correlation, altitude, speed.
+base: {}
+attack: {kind: follower, lag_s: 0.0, jitter_m: 0.0}
+sweep:
+  n_receivers: [4, 6, 12]
+  shadow_decorr_m: [10.0, 50.0]
+  rho_los: [0.3, 0.5, 0.7, 0.9]
+  rho_nlos: [0.5]
+  altitude_m: [30.0, 120.0]
+  speed_mps: [5.0, 15.0]
+seps_m: [0, 5, 10, 20, 40, 80, 160, 320]
+windows_s: [10, 30, 60]
+p_fa: 0.01
+target_pd: 0.9
+n_null: 2000
+n_alt: 300
+n_env: 50
+n_min: 2000
+seed: 20261102
