@@ -30,11 +30,27 @@ def claimed_track(rng, true: Trajectory, cfg: SimConfig) -> Trajectory:
     return Trajectory(t=true.t, pos=true.pos + ou_noise(rng, true.t, std, cfg.map_claim_tau_s))
 
 
-def tdoa_track(rng, true: Trajectory, r95: float, bin_s: float) -> Trajectory:
-    """Airframe fixes from downlink TDOA: horizontal error drawn once per bin, independent across bins."""
+def fix_errors(rng, n: int, std: float, tau_s: float, step_s: float) -> np.ndarray:
+    """(n, 2) horizontal fix errors: independent if tau_s == 0, else AR(1) with correlation time tau_s.
+
+    Multipath and blocked-path biases persist while the geometry changes slowly, so
+    real TDOA errors do not average away like independent noise.
+    """
+    if tau_s <= 0:
+        return rng.normal(0.0, std, size=(n, 2))
+    a = np.exp(-step_s / tau_s)
+    e = np.empty((n, 2))
+    e[0] = rng.normal(0.0, std, size=2)
+    for i in range(1, n):
+        e[i] = a * e[i - 1] + np.sqrt(1 - a**2) * rng.normal(0.0, std, size=2)
+    return e
+
+
+def tdoa_track(rng, true: Trajectory, r95: float, bin_s: float, tau_s: float = 0.0) -> Trajectory:
+    """Airframe fixes from downlink TDOA: one horizontal error per bin (see fix_errors)."""
     std = r95 / R95_PER_SIGMA
     b = np.floor(true.t / bin_s).astype(int)
-    noise = rng.normal(0.0, std, size=(b.max() + 1, 2))
+    noise = fix_errors(rng, b.max() + 1, std, tau_s, bin_s)
     pos = true.pos.copy()
     pos[:, :2] += noise[b]
     return Trajectory(t=true.t, pos=pos)
@@ -57,7 +73,7 @@ def training_flights(rng, env: Environment, cfg: SimConfig, n: int) -> list[Trai
         obs_a = observe(rng, env, fcfg, true, "A", random_pattern(rng, cfg.antenna_sigma_db))
         obs_m = observe(rng, env, fcfg, true, "M", random_pattern(rng, cfg.antenna_sigma_db))
         if cfg.hyb_label_source == "tdoa":
-            out.append(TrainingFlight(obs_m=obs_m, obs_a=obs_a, claimed=tdoa_track(rng, true, cfg.hyb_track_r95_m, cfg.bin_s), poisoned=False))
+            out.append(TrainingFlight(obs_m=obs_m, obs_a=obs_a, claimed=tdoa_track(rng, true, cfg.hyb_track_r95_m, cfg.bin_s, cfg.hyb_tdoa_tau_s), poisoned=False))
             continue
         claimed = claimed_track(rng, true, cfg)
         poisoned = bool(rng.random() < cfg.map_poison_frac)

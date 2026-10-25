@@ -130,10 +130,12 @@ def main(argv=None) -> None:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("summary", help="results/e2/<run>/summary.json")
     ap.add_argument("--window-s", type=float, default=30.0)
-    ap.add_argument("--factor", type=float, default=2.0)
+    ap.add_argument("--factor", type=float, default=None, help="radius ratio bar; default 2.0, or 1.5 in hybrid mode (hybrid spec §5)")
     ap.add_argument("--mode", choices=("binding", "map", "hybrid"), default="binding")
     ap.add_argument("--r-max", type=float, default=100.0, help="map mode: radius bar in metres")
     args = ap.parse_args(argv)
+    if args.factor is None:
+        args.factor = 1.5 if args.mode == "hybrid" else 2.0
     path = Path(args.summary)
     summary = json.loads(path.read_text())
     if args.mode == "hybrid":

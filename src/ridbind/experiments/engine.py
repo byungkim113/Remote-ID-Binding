@@ -60,10 +60,10 @@ def run_trial(rng, env: Environment, cfg: SimConfig, attack: AttackConfig, local
         tc = bin_centers(cfg.bin_s, cfg.duration_s)
         # The module reports its own (true) position with Remote ID error.
         claimed = claimed_track(rng, module, cfg).at(tc)
-        fixes = tdoa_track(rng, drone, cfg.hyb_track_r95_m, cfg.bin_s).at(tc)[:, :2] if cfg.hyb_enabled else None
+        fixes = tdoa_track(rng, drone, cfg.hyb_track_r95_m, cfg.bin_s, cfg.hyb_tdoa_tau_s).at(tc)[:, :2] if cfg.hyb_enabled else None
         out.update(mapdet.series(d_m, d_a, claimed[:, :2], airframe_fix_xy=fixes))
         if cfg.hyb_enabled:
-            out.update(tdoa_only_series(rng, fixes, module.at(tc)))
+            out.update(tdoa_only_series(rng, fixes, module.at(tc), cfg.hyb_tdoa_tau_s, cfg.bin_s))
     return out
 
 

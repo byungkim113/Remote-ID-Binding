@@ -84,3 +84,14 @@ The tdoa_only_15 and tdoa_only_150 comparisons are reported but are not part of 
   - DJI Mini 4 Pro horizontal RMSE 2.5 m, CE90 3.8 m (aerocartwright.com benchmark);
   - an FAA BAA004 detect-and-avoid study assumed ~2.5 m lateral accuracy for a low-cost GPS chip.
 - **Related work:** hybrid TDOA/RSS and TDOA/fingerprint localization exist for single emitters (e.g., LTE, UWB in mines). Using timing on one emitter to anchor a map test of another emitter's carrier was not found.
+
+## 8. Amendment (2026-10-25, after the smoke run, before any full run)
+
+**What the smoke run showed.** The 3-environment smoke run (meaningless sample size) showed a structural effect of the §2 error model. Fix errors that are independent per 1 s bin average down by √(window bins). A 50 m module fix then averages to a few metres over 20–30 s, and pure timing approaches the oracle. Real TDOA errors from multipath and blocked paths depend on geometry and persist over seconds, so the independent model is optimistic for every timing-based detector.
+
+**What changes and what does not:**
+- The §5 criterion and the base point are unchanged, and the base verdict remains the official one.
+- One sensitivity point is added, `hyb_tdoa_tau_s = 5` s. Fix errors become AR(1) with a 5 s correlation time, applied to the airframe fixes (labels and test-time track) and to the pure-timing module fixes alike.
+- Results report both. The 5 s value is an assumption (decorrelation over ~50 m of flight at 10 m/s), not a measured figure.
+
+The verdict CLI default for `--factor` was 2.0 in every mode. Hybrid mode now defaults to 1.5, as §5 states.

@@ -49,3 +49,15 @@ def test_tdoa_labels_cannot_be_poisoned_by_false_claims():
     for f in fl:
         # Labels stay within the domain; a 500 m claim shift would push them far outside it.
         assert np.all(np.abs(f.claimed.pos[:, :2] - cfg.extent_m / 2) < cfg.extent_m)
+
+
+def test_fix_errors_white_or_ar1():
+    from ridbind.maps.training import fix_errors
+
+    rng = np.random.default_rng(0)
+    white = fix_errors(rng, 20000, std=5.0, tau_s=0.0, step_s=1.0)
+    corr = fix_errors(rng, 20000, std=5.0, tau_s=5.0, step_s=1.0)
+    lag1 = lambda e: np.corrcoef(e[:-1, 0], e[1:, 0])[0, 1]  # noqa: E731
+    assert abs(lag1(white)) < 0.03
+    assert abs(lag1(corr) - np.exp(-1 / 5.0)) < 0.03
+    assert abs(corr.std() - 5.0) < 0.3 and abs(white.std() - 5.0) < 0.2
