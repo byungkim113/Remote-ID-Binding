@@ -7,7 +7,7 @@ Date: 2026-10-24. Branch `impl/p0-p3`. All numbers come from simulation with the
 Criterion (spec §5): at rho_los = 0.0, rho_nlos = 0.85 and T = 30 s, the proposed cross-receiver consistency test must reach P_D ≥ 0.9 at P_FA = 0.01 at a carrier separation at least 2× smaller than localize-then-compare.
 
 - **Base result.** Neither practical detector reached P_D = 0.9 at any tested separation up to 320 m. At 160 m the proposed test reached P_D 0.48 [0.41, 0.54] and the baseline 0.05 [0.03, 0.10] (T = 30 s). The oracle, which knows the band-M radio map, reached the target at 52 m.
-- **Break-even.** The criterion holds from rho_los = 0.9 upward at T = 30 s, with a proposed radius of 207 m, and from rho_los = 0.5 upward at T = 60 s (radius 218 m; 97 m at rho_los = 0.9). Where the criterion passes, it passes because the baseline never reaches the target. The radii are still 2–4× the oracle's (52 m at 30 s, 29 m at 60 s). A decoy flying within ~100–200 m of the real airframe would go undetected even in the most favorable swept case.
+- **Break-even.** The criterion holds from rho_los = 0.9 upward at T = 30 s, with a proposed radius of 207 m, and from rho_los = 0.5 upward at T = 60 s (radius 218 m; 97 m at rho_los = 0.9). In every passing case except rho_los = 0.9 at 60 s (baseline 312 m, ratio 3.2), the criterion passes only because the baseline never reaches the target. The proposed radii remain 4.0× the oracle's at 30 s (207 vs. 52 m) and 3.3–7.5× at 60 s (97–218 vs. 29 m). A decoy flying within ~100–200 m of the real airframe would go undetected even in the most favorable swept case.
 - **Interpretation.** The proposed statistic depends on the two bands sharing shadowing. P0 found cross-band shadowing correlation near 0 on LOS links, which dominate drone-to-rooftop geometry, so the statistic cannot separate "different carrier" from "different band." The oracle result shows the per-site radio map holds enough information to bind at 20–50 m; the practical detectors do not have access to it.
 - **Consequence for the pivots.** The spec's same-band pivot is not pursued: even at rho_los = 0.9 the proposed radius stays at 97–207 m. The learned per-site radio map is the next candidate, because it targets the gap between the proposed test and the oracle.
 
@@ -92,6 +92,6 @@ E3 (time to decision) and E4 (robustness with attacks) were skipped by decision 
 
 ## Limits of these results
 
-- The rho_los evidence comes from indoor FR3 and tunnel measurements, not from air-to-ground dual-band data. A measured A2G value could move the verdict, but would not shrink the best-case radius below the 97 m found at rho_los = 0.9.
+- The rho_los evidence comes from indoor FR3 and tunnel measurements, not from air-to-ground dual-band data. A measured A2G value could move the verdict. The sweep stopped at rho_los = 0.9, where the proposed radius was still 97 m (60 s); values above 0.9 were not tested.
 - The channel is statistical (3GPP path loss, exponential-correlation shadowing), not ray-traced. Building geometry in a real city creates structured shadowing that this model does not represent.
 - The attacker model here is a constant-offset follower; adaptive attackers were not tested because the passive attacker already defeats the detector.
