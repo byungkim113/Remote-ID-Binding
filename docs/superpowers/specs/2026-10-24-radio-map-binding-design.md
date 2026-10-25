@@ -1,7 +1,7 @@
-# Design (draft): Remote ID airframe binding with learned per-site radio maps
+# Design: Remote ID airframe binding with learned per-site radio maps
 
 Date: 2026-10-24
-Status: DRAFT for review. Related-work check done (§8); three decisions open (§7).
+Status: Approved 2026-10-24. Related-work check done (§8); decisions resolved (§7).
 Follows: `2026-10-24-rid-airframe-binding-design.md` (P3 verdict FAIL, `docs/results/p3-results.md`)
 
 ## 1. Why this pivot
@@ -82,11 +82,11 @@ If it fails, the RSSI approach is retired and timing-based binding (synchronized
 2. **Training-traffic generator:** honest flights with claimed positions = true + Gaussian error σ_c; adversarial training flights for M4.
 3. **Map estimator module and joint-trajectory detector module,** each unit-tested on noiseless fields: the map recovers the field, and the joint test recovers a known separation.
 
-## 7. Open decisions for review
+## 7. Decisions (resolved 2026-10-24)
 
-1. **Map source:** honest-majority Remote ID claims (default) vs. operator flight logs from a UTM/registry system. The latter would remove claim error but assumes data access.
-2. **N_train = 300 in the kill criterion.** Is ~300 compliant flights through one site's coverage a realistic training budget for Singapore traffic, or should the bar be lower?
-3. **Radius bar of 100 m.** P3's best case was 97–207 m; is 100 m the right "useful" threshold, or should it be tighter (e.g., 50 m)?
+1. **Map source:** honest-majority Remote ID claims, σ_c = 30 m in the kill criterion. Operator flight logs are not assumed.
+2. **Training budget in the kill criterion:** N_train = 300 flights. M1 still reports 10–1000.
+3. **Radius bar:** 100 m at T = 30 s, together with ≤ 2× the oracle radius and smaller than learned-map localize-then-compare.
 
 ## 8. Relation to existing work (checked 2026-10-24)
 
