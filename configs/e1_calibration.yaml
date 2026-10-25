@@ -5,9 +5,9 @@ attack: {kind: follower}
 seps_m: []
 windows_s: [10, 30, 60]
 p_fa: 0.01
-n_null: 2000
+n_null: 4000
 n_alt: 0
-n_env: 50
+n_env: 400
 n_min: 2000
 seed: 20261101
 tests:

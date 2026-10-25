@@ -12,8 +12,8 @@ seps_m: [0, 5, 10, 20, 40, 80, 160, 320]
 windows_s: [10, 30, 60]
 p_fa: 0.01
 target_pd: 0.9
-n_null: 2000
+n_null: 4000
 n_alt: 300
-n_env: 50
+n_env: 400
 n_min: 2000
 seed: 20261102

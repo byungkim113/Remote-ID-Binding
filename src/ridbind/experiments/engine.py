@@ -51,6 +51,11 @@ def _split(n: int, parts: int) -> np.ndarray:
     return out
 
 
+def trial_envs(n_trials: int, n_env: int) -> np.ndarray:
+    """Environment index of each trial, in the order `simulate` returns them."""
+    return np.repeat(np.arange(n_env), _split(n_trials, n_env))
+
+
 def _env_job(args):
     cfg, runs, seed, env_idx, n_env = args
     env_rng = np.random.default_rng(np.random.SeedSequence([seed, env_idx]))

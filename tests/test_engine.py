@@ -39,3 +39,12 @@ def test_calibrated_false_alarm_rate_holds_on_fresh_nulls():
         thr = threshold(window_stats(cal["null"][d], SMALL, [10])[:, 0], 0.1, n_min=600)
         rate = alarm_rate(window_stats(fresh["null"][d], SMALL, [10])[:, 0], thr)
         assert 0.05 < rate < 0.15, (d, rate)
+
+
+def test_trial_envs_match_simulate_order():
+    from ridbind.experiments.engine import trial_envs
+
+    e = trial_envs(7, 3)
+    assert e.tolist() == [0, 0, 0, 1, 1, 2, 2]
+    r = simulate(SMALL, [Run("x", AttackConfig(), 7, 0)], n_env=3, seed=3)
+    assert r["x"]["proposed"].shape[0] == len(e)

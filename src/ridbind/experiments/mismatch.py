@@ -5,7 +5,7 @@ import argparse
 
 from ridbind.config import load_yaml
 from ridbind.experiments.common import base_and_attack, null_attack, rates, thresholds
-from ridbind.experiments.engine import Run, simulate
+from ridbind.experiments.engine import Run, simulate, trial_envs
 from ridbind.experiments.io import make_run_dir, write_json
 
 
@@ -26,9 +26,19 @@ def evaluate(spec: dict, workers: int) -> dict:
         # A different seed gives fresh environments and flights for every test.
         res = simulate(cfg, _runs(attack, spec), spec["n_env"], spec["seed"] + 1000 * (k + 1), workers)
         own_thr = thresholds(res["null"], cfg, windows, spec["p_fa"], n_min)
-        entry = {"name": test["name"], "overrides": test.get("overrides", {}), "p_fa": rates(res["null"], cfg, windows, thr)}
-        entry["pd_calibrated_on_base"] = {s: rates(res[f"sep_{s}"], cfg, windows, thr) for s in spec.get("seps_m", [])}
-        entry["pd_calibrated_on_test"] = {s: rates(res[f"sep_{s}"], cfg, windows, own_thr) for s in spec.get("seps_m", [])}
+        env_null, env_alt = trial_envs(spec["n_null"], spec["n_env"]), trial_envs(spec["n_alt"], spec["n_env"])
+        # Thresholds from the base config come from other environments (unpaired);
+        # thresholds from the test config's own nulls share its environments (paired).
+        on_base = dict(null_series=calib["null"], env_null=env_null, paired=False, p_fa=spec["p_fa"])
+        on_test = dict(null_series=res["null"], env_null=env_null, paired=True, p_fa=spec["p_fa"])
+        entry = {
+            "name": test["name"],
+            "overrides": test.get("overrides", {}),
+            "p_fa": rates(res["null"], cfg, windows, thr, env_test=env_null, **on_base),
+        }
+        seps = spec.get("seps_m", [])
+        entry["pd_calibrated_on_base"] = {s: rates(res[f"sep_{s}"], cfg, windows, thr, env_test=env_alt, **on_base) for s in seps}
+        entry["pd_calibrated_on_test"] = {s: rates(res[f"sep_{s}"], cfg, windows, own_thr, env_test=env_alt, **on_test) for s in seps}
         tests.append(entry)
         print(entry["name"], {d: [round(x["rate"], 4) for x in v] for d, v in entry["p_fa"].items()}, flush=True)
     return {"thresholds": thr, "tests": tests}

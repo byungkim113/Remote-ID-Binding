@@ -10,7 +10,7 @@ attacks:
   - {name: A2_formation_10m, attack: {kind: follower, sep_m: 10.0, lag_s: 2.0, jitter_m: 3.0}}
 p_fa: 0.01
 drift: 0.5
-n_null: 2000
+n_null: 4000
 n_alt: 300
-n_env: 50
+n_env: 400
 seed: 20261103

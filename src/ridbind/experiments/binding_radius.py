@@ -8,7 +8,7 @@ import numpy as np
 
 from ridbind.config import load_yaml
 from ridbind.experiments.common import base_and_attack, null_attack, rates, thresholds
-from ridbind.experiments.engine import DETECTORS, Run, simulate
+from ridbind.experiments.engine import DETECTORS, Run, simulate, trial_envs
 from ridbind.experiments.io import make_run_dir, write_json
 
 
@@ -37,7 +37,12 @@ def evaluate_config(cfg, attack, spec: dict, workers: int) -> dict:
     runs += [Run(f"sep_{s}", attack.replace(sep_m=float(s)), spec["n_alt"], i + 1) for i, s in enumerate(seps)]
     res = simulate(cfg, runs, spec["n_env"], spec["seed"], workers)
     thr = thresholds(res["null"], cfg, windows, spec["p_fa"], spec.get("n_min", 2000))
-    per_sep = {s: rates(res[f"sep_{s}"], cfg, windows, thr) for s in seps}
+    env_null, env_alt = trial_envs(spec["n_null"], spec["n_env"]), trial_envs(spec["n_alt"], spec["n_env"])
+    # Null and attack runs share environments, so the bootstrap resamples them jointly.
+    per_sep = {
+        s: rates(res[f"sep_{s}"], cfg, windows, thr, null_series=res["null"], env_null=env_null, env_test=env_alt, paired=True, p_fa=spec["p_fa"])
+        for s in seps
+    }
     out = {}
     for d in DETECTORS:
         det = {"threshold": thr[d], "windows": []}

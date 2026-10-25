@@ -4,7 +4,7 @@ from __future__ import annotations
 import numpy as np
 
 from ridbind.config import AttackConfig, SimConfig, attack_config_from_dict, sim_config_from_dict
-from ridbind.detectors.calibration import alarm_rate, threshold, wilson_interval
+from ridbind.detectors.calibration import alarm_rate, bootstrap_rate_interval, threshold, wilson_interval
 from ridbind.experiments.engine import DETECTORS, window_stats
 
 
@@ -26,16 +26,35 @@ def thresholds(null_series: dict, cfg: SimConfig, windows, p_fa: float, n_min: i
     return out
 
 
-def rates(series: dict, cfg: SimConfig, windows, thr: dict) -> dict:
-    """{detector: [{rate, ci, n} per window]} of alarms at the given thresholds."""
+def rates(
+    series: dict,
+    cfg: SimConfig,
+    windows,
+    thr: dict,
+    *,
+    null_series: dict,
+    env_null,
+    env_test,
+    paired: bool,
+    p_fa: float,
+    n_boot: int = 400,
+) -> dict:
+    """{detector: [{rate, ci, ci_iid, n} per window]} of alarms at the given thresholds.
+
+    `ci` is the environment-cluster bootstrap interval that also re-estimates the
+    threshold from `null_series`; `ci_iid` is the Wilson interval, which treats
+    trials as independent and the threshold as known, and is too narrow here.
+    """
     out = {}
     for d in DETECTORS:
         w = window_stats(series[d], cfg, windows)
+        nw = window_stats(null_series[d], cfg, windows)
         row = []
         for i in range(len(windows)):
             r = alarm_rate(w[:, i], thr[d][i])
             n = w.shape[0]
-            row.append({"rate": r, "ci": wilson_interval(int(round(r * n)), n), "n": n})
+            ci = bootstrap_rate_interval(nw[:, i], env_null, w[:, i], env_test, p_fa, paired=paired, n_boot=n_boot, seed=i)
+            row.append({"rate": r, "ci": ci, "ci_iid": wilson_interval(int(round(r * n)), n), "n": n})
         out[d] = row
     return out
 
