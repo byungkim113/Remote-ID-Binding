@@ -72,6 +72,39 @@ def map_markdown(v: dict) -> str:
     return "\n".join(lines) + "\n"
 
 
+def hybrid_verdict(summary: dict, window_s: float, r_max: float, oracle_factor: float) -> dict:
+    """Hybrid kill criterion (hybrid spec §5), evaluated at the base config."""
+    wi = summary["windows_s"].index(window_s)
+    base = next(e for e in summary["entries"] if e["axis"] == "base")
+    r = {d: base["results"][d]["windows"][wi]["radius_m"] for d in ("hybrid", "oracle", "joint", "tdoa_only_50")}
+    checks = {
+        "radius_le_max": r["hybrid"] <= r_max,
+        "within_oracle_factor": r["hybrid"] <= oracle_factor * r["oracle"],
+        "beats_joint_and_tdoa": r["hybrid"] < r["joint"] and r["hybrid"] < r["tdoa_only_50"],
+    }
+    used = {k: base["cfg"].get(k) for k in ("map_n_train", "hyb_label_source", "hyb_track_r95_m", "map_poison_frac")}
+    return {"window_s": window_s, "r_max": r_max, "oracle_factor": oracle_factor, "config": used, "radii": r, "checks": checks, "pass": all(checks.values())}
+
+
+def hybrid_markdown(v: dict) -> str:
+    head = "PASS" if v["pass"] else "FAIL"
+    r, c = v["radii"], v["checks"]
+    lines = [
+        f"# Hybrid kill-criterion verdict: {head}",
+        "",
+        f"At T = {v['window_s']} s, base config {v['config']} (spec §5 base: map_n_train 300, labels tdoa, track r95 10 m, no poisoning):",
+        "",
+        "| condition | value | pass |",
+        "|---|---|---|",
+        f"| hybrid radius ≤ {v['r_max']:g} m | {r['hybrid']:.1f} m | {c['radius_le_max']} |",
+        f"| hybrid ≤ {v['oracle_factor']:g}× oracle ({r['oracle']:.1f} m) | {r['hybrid']:.1f} m | {c['within_oracle_factor']} |",
+        f"| hybrid < joint ({r['joint']:.1f} m) and < tdoa_only_50 ({r['tdoa_only_50']:.1f} m) | {r['hybrid']:.1f} m | {c['beats_joint_and_tdoa']} |",
+    ]
+    if not v["pass"]:
+        lines += ["", "Per spec: retire RSSI-map binding and write up the results as they stand."]
+    return "\n".join(lines) + "\n"
+
+
 def to_markdown(v: dict, rho_los: float, rho_nlos: float) -> str:
     head = "PASS" if v["pass"] else "FAIL"
     lines = [
@@ -98,11 +131,16 @@ def main(argv=None) -> None:
     ap.add_argument("summary", help="results/e2/<run>/summary.json")
     ap.add_argument("--window-s", type=float, default=30.0)
     ap.add_argument("--factor", type=float, default=2.0)
-    ap.add_argument("--mode", choices=("binding", "map"), default="binding")
+    ap.add_argument("--mode", choices=("binding", "map", "hybrid"), default="binding")
     ap.add_argument("--r-max", type=float, default=100.0, help="map mode: radius bar in metres")
     args = ap.parse_args(argv)
     path = Path(args.summary)
     summary = json.loads(path.read_text())
+    if args.mode == "hybrid":
+        md = hybrid_markdown(hybrid_verdict(summary, args.window_s, args.r_max, args.factor))
+        (path.parent / "verdict_hybrid.md").write_text(md)
+        print(md)
+        return
     if args.mode == "map":
         md = map_markdown(map_verdict(summary, args.window_s, args.r_max, args.factor))
         (path.parent / "verdict_map.md").write_text(md)

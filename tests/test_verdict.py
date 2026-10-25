@@ -40,3 +40,20 @@ def test_map_verdict_applies_all_three_conditions():
     assert map_verdict(summary(90.0, 40.0, 200.0), 30, 100.0, 2.0)["checks"]["within_oracle_factor"] is False
     assert map_verdict(summary(90.0, 50.0, 90.0), 30, 100.0, 2.0)["checks"]["beats_map_localize"] is False
     assert map_verdict(summary(math.inf, 50.0, math.inf), 30, 100.0, 2.0)["pass"] is False
+
+
+def test_hybrid_verdict_applies_spec_conditions():
+    from ridbind.experiments.verdict import hybrid_verdict
+
+    def summary(hyb, oracle, joint, tdoa50):
+        w = lambda r: {"windows": [{"radius_m": r}]}  # noqa: E731
+        res = {"hybrid": w(hyb), "oracle": w(oracle), "joint": w(joint), "tdoa_only_50": w(tdoa50)}
+        cfg = {"map_n_train": 300, "hyb_label_source": "tdoa", "hyb_track_r95_m": 10.0, "map_poison_frac": 0.0}
+        return {"windows_s": [30], "entries": [{"axis": "base", "value": None, "cfg": cfg, "results": res}]}
+
+    ok = hybrid_verdict(summary(60.0, 45.0, 90.0, 120.0), 30, 100.0, 1.5)
+    assert ok["pass"] is True
+    assert hybrid_verdict(summary(110.0, 80.0, 200.0, 200.0), 30, 100.0, 1.5)["checks"]["radius_le_max"] is False
+    assert hybrid_verdict(summary(80.0, 50.0, 200.0, 200.0), 30, 100.0, 1.5)["checks"]["within_oracle_factor"] is False
+    assert hybrid_verdict(summary(60.0, 45.0, 55.0, 200.0), 30, 100.0, 1.5)["checks"]["beats_joint_and_tdoa"] is False
+    assert hybrid_verdict(summary(60.0, 45.0, 90.0, 50.0), 30, 100.0, 1.5)["checks"]["beats_joint_and_tdoa"] is False
