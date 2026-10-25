@@ -39,6 +39,39 @@ def verdict(summary: dict, window_s: float, factor: float) -> dict:
     return {"window_s": window_s, "factor": factor, "pass": base["pass"], "break_even_rho_los": break_even, "rows": rows}
 
 
+def map_verdict(summary: dict, window_s: float, r_max: float, oracle_factor: float) -> dict:
+    """Pivot kill criterion (radio-map spec §5), evaluated at the base config."""
+    wi = summary["windows_s"].index(window_s)
+    base = next(e for e in summary["entries"] if e["axis"] == "base")
+    r = {d: base["results"][d]["windows"][wi]["radius_m"] for d in ("joint", "oracle", "map_localize")}
+    checks = {
+        "radius_le_max": r["joint"] <= r_max,
+        "within_oracle_factor": r["joint"] <= oracle_factor * r["oracle"],
+        "beats_map_localize": r["joint"] < r["map_localize"],
+    }
+    used = {k: base["cfg"].get(k) for k in ("map_n_train", "map_claim_r95_m", "map_poison_frac")}
+    return {"window_s": window_s, "r_max": r_max, "oracle_factor": oracle_factor, "config": used, "radii": r, "checks": checks, "pass": all(checks.values())}
+
+
+def map_markdown(v: dict) -> str:
+    head = "PASS" if v["pass"] else "FAIL"
+    r = v["radii"]
+    lines = [
+        f"# Radio-map kill-criterion verdict: {head}",
+        "",
+        f"At T = {v['window_s']} s, base config {v['config']} (spec §5 requires map_n_train 300, map_claim_r95_m 30, map_poison_frac 0):",
+        "",
+        "| condition | value | pass |",
+        "|---|---|---|",
+        f"| joint radius ≤ {v['r_max']:g} m | {r['joint']:.1f} m | {v['checks']['radius_le_max']} |",
+        f"| joint ≤ {v['oracle_factor']:g}× oracle ({r['oracle']:.1f} m) | {r['joint']:.1f} m | {v['checks']['within_oracle_factor']} |",
+        f"| joint < learned-map localize-then-compare ({r['map_localize']:.1f} m) | {r['joint']:.1f} m | {v['checks']['beats_map_localize']} |",
+    ]
+    if not v["pass"]:
+        lines += ["", "Per spec: retire RSSI binding; next spec is timing-based binding with synchronized receivers."]
+    return "\n".join(lines) + "\n"
+
+
 def to_markdown(v: dict, rho_los: float, rho_nlos: float) -> str:
     head = "PASS" if v["pass"] else "FAIL"
     lines = [
@@ -65,9 +98,16 @@ def main(argv=None) -> None:
     ap.add_argument("summary", help="results/e2/<run>/summary.json")
     ap.add_argument("--window-s", type=float, default=30.0)
     ap.add_argument("--factor", type=float, default=2.0)
+    ap.add_argument("--mode", choices=("binding", "map"), default="binding")
+    ap.add_argument("--r-max", type=float, default=100.0, help="map mode: radius bar in metres")
     args = ap.parse_args(argv)
     path = Path(args.summary)
     summary = json.loads(path.read_text())
+    if args.mode == "map":
+        md = map_markdown(map_verdict(summary, args.window_s, args.r_max, args.factor))
+        (path.parent / "verdict_map.md").write_text(md)
+        print(md)
+        return
     spec = json.loads((path.parent / "config.json").read_text())["spec"]
     v = verdict(summary, args.window_s, args.factor)
     base = sim_config_from_dict(spec.get("base", {}))
