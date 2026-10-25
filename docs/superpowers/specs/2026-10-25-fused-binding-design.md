@@ -48,7 +48,7 @@ At each of F1 and F2:
 2. for every r ∈ {15, 50, 150}: fused_r radius ≤ 1.10 × min(hybrid radius, tdoa_only_r radius). The 10% allowance covers radius estimation noise when the two are nearly equal;
 3. fused_50 radius < min(hybrid radius, tdoa_only_50 radius), a strict improvement at the middle assumption.
 
-"Not reached" counts as infinite, and infinite never passes 1 or 3. In condition 2, if both components are infinite, condition 2 holds only if fused_r is also infinite or finite.
+"Not reached" counts as infinite, and infinite never passes 1 or 3. In condition 2, if both components are infinite, the bound is infinite and condition 2 holds automatically for that r.
 
 - **PASS:** the fused detector is the method going forward (E3/E4, physically grounded timing model, hardware).
 - **FAIL:** the conclusion is that binding should use the better single tool for the measured timing accuracy, and we write up as is.
