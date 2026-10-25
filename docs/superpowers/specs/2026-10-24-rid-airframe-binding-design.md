@@ -36,7 +36,7 @@ Measurement model (dB):
 - P^E(t): transmit power, unknown and possibly attacker-controlled over time.
 - G^E_k(t): antenna pattern and orientation gain toward receiver k.
 - PL: 3GPP TR 36.777 aerial path loss with LOS probability.
-- S^f: spatially correlated shadowing field for band f (exponential correlation, decorrelation distance d_c); fields for the two bands are correlated with coefficient rho_f.
+- S^f: spatially correlated shadowing field for band f (exponential correlation, decorrelation distance d_c). The two bands' fields are correlated with coefficient rho_los on LOS links and rho_nlos on NLOS links. P0 (docs/literature/p0-parameters.md) found cross-band shadowing correlation near 0 under LOS and about 0.85 under NLOS, and drone-to-rooftop links are mostly LOS.
 - F: fast fading, Rician under LOS and Rayleigh under NLOS.
 - n: receiver noise; RSSI is quantized to 1 dB and dropped below sensitivity.
 
@@ -47,7 +47,7 @@ Hypotheses:
 
 Pair test and system use. The hypothesis test above is applied to one (M, A) pair. A deployed verifier applies it to every Remote ID track and every nearby downlink and requires a one-to-one binding: an M that binds to no downlink is a fabricated or relayed broadcast, and an A that binds to no M is an airframe flying without Remote ID. Under attack A1, a decoy carrying the module and its own downlink therefore leaves the real airframe's downlink unbound. We assume receivers can separate and attribute downlink emissions of different airframes (by channel, timing, or fingerprint); this assumption is stated as a limitation.
 
-Detectors operate on cross-receiver differences y^E_k - y^E_l. A common transmit-power offset, constant or time-varying, cancels in these differences, so an attacker who controls only M's transmit power cannot shape the statistic. Expected mechanism: co-located emitters share shadowing up to rho_f and antenna-pattern differences, so the binding radius should scale with d_c and receiver geometry.
+Detectors operate on cross-receiver differences y^E_k - y^E_l. A common transmit-power offset, constant or time-varying, cancels in these differences, so an attacker who controls only M's transmit power cannot shape the statistic. Expected mechanism: co-located emitters share shadowing up to rho_los/rho_nlos and antenna-pattern differences, so the binding radius should scale with d_c and receiver geometry.
 
 ## 3. Threat model
 
@@ -69,7 +69,7 @@ Python package `ridbind`. Each run is defined by a YAML config plus seeds and wr
 
 | Unit | Responsibility | Depends on |
 |---|---|---|
-| `scenario` | Area extent, receiver layouts (K = 3..12, rooftop or ground), per-band shadowing fields with d_c and rho_f | numpy |
+| `scenario` | Area extent, receiver layouts (K = 3..12, rooftop or ground), per-receiver shadowing fields with d_c, mixed per link state by rho_los / rho_nlos | numpy |
 | `trajectories` | Drone paths (waypoint legs, survey, delivery corridor) with speed and turn-rate limits; attacker paths A0-A2 derived from the drone path | scenario (extent) |
 | `channel` | RSSI per emitter, band, receiver: path loss, LOS probability, shadowing lookup, fading, antenna pattern, quantization, sensitivity dropouts, emitter packet timing | scenario, trajectories |
 | `detectors` | Proposed cross-receiver difference consistency test (batch and sequential CUSUM/SPRT); localize-then-compare baseline; oracle with known shadowing map; null calibration to target P_FA | channel output format only |
@@ -89,19 +89,19 @@ Error handling:
 Operating point unless stated: P_FA = 0.01, P_D >= 0.9.
 
 - E1 Calibration validity: measured P_FA under calibration/test mismatch in d_c (calibrate 20 m, test 10 and 50 m), path-loss exponent, and fading model.
-- E2 Binding radius (headline): minimum detectable separation d for T in {10, 30, 60} s, swept over K, d_c, rho_f, altitude, speed. Proposed vs. localize-then-compare vs. oracle.
+- E2 Binding radius (headline): minimum detectable separation d for T in {10, 30, 60} s, swept over K, d_c, rho_los, rho_nlos, altitude, speed. Proposed vs. localize-then-compare vs. oracle.
 - E3 Time to decision for A0, A1, A2 with the sequential detector.
 - E4 Robustness: antenna-pattern mismatch between M and A, channel-model mismatch (calibrate on 3GPP, test on a log-distance path-loss model with heavier fading), receiver position error. Clock offset between receivers is not tested: packets are matched across receivers by content, so in this model a clock offset only shifts bin edges.
 - E5 Airframe model-mismatch verification on Glüge V2: equal error rate vs. SNR. Reported as model-level evidence only.
 - E6 UTM loop: trust-driven separation buffers; attacks missed vs. throughput lost.
 
-Kill criterion: at a literature-supported rho_f and the primary window T = 30 s, the proposed test must give a binding radius at least 2x smaller than localize-then-compare. If it does not, the core claim fails and we pivot to (a) same-band emitter pairs or (b) TDOA with synchronized receivers, rather than tuning the detector until it passes.
+Kill criterion: at the P0 values rho_los = 0.0 and rho_nlos = 0.85 and the primary window T = 30 s, the proposed test must give a binding radius at least 2x smaller than localize-then-compare. If it does not, the core claim fails and we pivot to (a) same-band emitter pairs or (b) TDOA with synchronized receivers, rather than tuning the detector until it passes. The verdict also reports the break-even rho_los: the lowest swept value from which the criterion holds. For the same-band pivot, that value becomes the quantity hardware must measure.
 
 ## 6. Testing
 
 pytest, with:
 
-- Shadowing field: empirical spatial correlation matches the exponential model within tolerance; band correlation matches rho_f.
+- Shadowing field: empirical spatial correlation matches the exponential model within tolerance; band-A correlation with band M matches rho_los on LOS links and rho_nlos on NLOS links.
 - Path loss: matches TR 36.777 formulas at reference distances and heights.
 - Detector invariance: adding a constant or time-varying common offset to all of M's RSSI values leaves the statistic unchanged (property test).
 - Calibration: on H0 simulations, empirical P_FA at the calibrated threshold matches the target within binomial tolerance.
@@ -126,7 +126,7 @@ All project files live on the PortableSSD (exFAT, ~254 GB free on 2026-10-24).
 
 ## 8. Phases
 
-- P0 Setup and literature check: values for rho_f between 2.4 and 5.8 GHz, shadowing decorrelation distance for air-to-ground links, TR 36.777 parameters; electronic-warfare emitter-to-platform association literature for related work.
+- P0 Setup and literature check: values for cross-band shadowing correlation between 2.4 and 5.8 GHz, shadowing decorrelation distance for air-to-ground links, TR 36.777 parameters; electronic-warfare emitter-to-platform association literature for related work.
 - P1 `scenario`, `trajectories`, `channel` with tests.
 - P2 `detectors` and calibration with tests.
 - P3 E1-E4; apply the kill criterion.

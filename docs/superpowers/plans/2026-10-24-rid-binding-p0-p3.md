@@ -10,9 +10,9 @@
 
 **Spec:** `docs/superpowers/specs/2026-10-24-rid-airframe-binding-design.md`
 
-**Scope:** Phases P0–P3 only. E5 (fingerprint), E6 (UTM loop), the paper, and hardware each get their own plan after the verdict in Task 21.
+**Scope:** Phases P0–P3 only. E5 (fingerprint), E6 (UTM loop), the paper, and hardware each get their own plan after the verdict in Task 23.
 
-**Provenance:** All code below was prototyped and run before this plan was written: 44 tests pass, and every CLI ran end to end on smoke configs. A prototype run (default parameters, P_FA = 0.05, T = 30 s, 200 trials per separation) gave proposed P_D 0.86 at 80 m against baseline P_D 0.21. That is a feasibility signal only; parameters are not yet literature-checked.
+**Provenance:** All code below was prototyped and run before this plan was written: 44 tests pass, and every CLI ran end to end on smoke configs. Prototype runs (P_FA = 0.05, T = 30 s, 200 trials per separation, one ρ for all links) gave proposed/baseline P_D at 80 m of 0.93/0.23 at ρ = 0.85, but only 0.29/0.10 at ρ = 0. P0 puts LOS links near ρ = 0, so a FAIL for 2.4/5.8 GHz pairs is likely; see Task 2.
 
 ## Conventions
 
@@ -58,7 +58,7 @@
 **Files:**
 - Create: `pyproject.toml`, `src/ridbind/__init__.py`, `src/ridbind/{scenario,channel,trajectories,detectors,experiments}/__init__.py`, `tests/`, `configs/smoke/`
 
-- [ ] **Step 1: Create directories and empty package files**
+- [x] **Step 1: Create directories and empty package files**
 
 ```bash
 cd /Volumes/PortableSSD/rid-binding
@@ -114,75 +114,13 @@ git commit -m "Scaffold ridbind package and test layout"
 
 ---
 
-### Task 2: P0 literature parameters
+### Task 2: P0 literature parameters ✅ (done 2026-10-24, commit 155288d)
 
-This is research, not code. It fixes the "realistic" ranges **before** any result exists, so the kill criterion cannot be tuned after the fact.
+**Files:** `docs/literature/p0-parameters.md`
 
-**Files:**
-- Create: `docs/literature/p0-parameters.md`
+- [x] Sourced values for every simulator parameter, the 3GPP constants check, ESM related work, and the novelty re-check.
 
-- [ ] **Step 1: Create the notes file with this exact table**
-
-```markdown
-# P0 parameter sources
-
-Recorded before any P3 result. Each row: the value the simulator uses, where it comes from, and under what conditions it was measured.
-
-| Parameter | SimConfig field | Value used | Range to sweep | Source (URL + table/clause) | Conditions | Confidence |
-|---|---|---|---|---|---|---|
-| Cross-band shadowing correlation 2.4 vs 5.x GHz | rho_f | | | | | |
-| Shadowing decorrelation distance, air-to-ground | shadow_decorr_m | | | | | |
-| LOS-state decorrelation distance | los_decorr_m | | | | | |
-| Remote ID module EIRP | ptx_m_dbm | | | | | |
-| Remote ID packet rate (all message types) | rate_m_hz | | | | | |
-| Downlink EIRP (OcuSync/O3/O4 class) | ptx_a_dbm | | | | | |
-| Downlink band | freq_a_ghz | | | | | |
-
-## 3GPP constants check
-
-| Constant in `channel/pathloss.py` | Code value | Standard value | Table/clause | Match? |
-|---|---|---|---|---|
-| UMa-AV P_LOS d1 | max(460 log10 h − 700, 18) | | TR 36.777 Table B-1 | |
-| UMa-AV P_LOS p1 | 4300 log10 h − 3800 | | TR 36.777 Table B-1 | |
-| UMa-AV P_LOS = 1 above | 100 m | | TR 36.777 Table B-1 | |
-| UMa-AV LOS PL | 28 + 22 log10 d3D + 20 log10 fc | | TR 36.777 Table B-2 | |
-| UMa-AV NLOS PL | −17.5 + (46 − 7 log10 h) log10 d3D + 20 log10(40π fc/3) | | TR 36.777 Table B-2 | |
-| UMa-AV σ_SF LOS | 4.64 exp(−0.0066 h) | | TR 36.777 Table B-2 | |
-| UMa-AV σ_SF NLOS | 6 | | TR 36.777 Table B-2 | |
-| UMa terrestrial P_LOS | 18/d + exp(−d/63)(1 − 18/d) × (1 + C'(h)…) | | TR 38.901 Table 7.4.2-1 | |
-| UMa terrestrial NLOS PL | 13.54 + 39.08 log10 d3D + 20 log10 fc − 0.6(h − 1.5) | | TR 38.901 Table 7.4.1-1 | |
-
-## Related work: emitter-to-platform association
-(3–5 entries: citation, one sentence on what it does, how this project differs)
-
-## Novelty re-check
-(queries run, date, anything that binds a Remote ID broadcast to a physical carrier)
-```
-
-- [ ] **Step 2: Fill the table from primary sources**
-
-Use WebSearch/WebFetch. Starting queries:
-- `inter-frequency shadow fading correlation 2.4 GHz 5 GHz measurement`, `cross-band shadowing correlation dual-band`
-- `air-to-ground shadowing decorrelation distance UAV measurement`, `3GPP TR 36.777 shadow fading correlation distance aerial`
-- `ASTM F3411 broadcast Remote ID Bluetooth advertising interval transmit power`, `ASD-STAN EN 4709-002 transmit power`
-- `DJI OcuSync O3 EIRP 5.8 GHz FCC`
-- The 3GPP TR 36.777 and TR 38.901 documents themselves, at 3gpp.org or etsi.org
-
-Rules:
-- A value comes from a measurement paper or standard. A blog does not count.
-- If only a range is found, set "Value used" to the midpoint rounded to 0.05 (for rho_f) or to 5 m (distances), and record the range.
-- If nothing direct is found for rho_f, use the closest inter-frequency study (e.g., cellular bands), mark Confidence = low, and keep the sweep 0.3–0.9.
-
-- [ ] **Step 3: Resolve any 3GPP mismatch**
-
-If any "Match?" cell is "no", note it. Task 5 uses the standard's value, and the matching expected value in `tests/test_pathloss.py` changes with it.
-
-- [ ] **Step 4: Commit**
-
-```bash
-git add docs/literature/p0-parameters.md
-git commit -m "Record P0 parameter sources and 3GPP constant check"
-```
+**Outcome that changed the design:** cross-band shadowing correlation is about 0 on LOS links and about 0.85 on NLOS links, and drone links are mostly LOS. The spec now splits ρ into `rho_los` / `rho_nlos`, and the code below already uses that split. The 3GPP check removed an extra `max()` from UMa-AV NLOS path loss (Table B-2 has none) and documented the omitted terrestrial breakpoint. The code below already includes both changes.
 
 ---
 
@@ -202,7 +140,7 @@ from ridbind.config import AttackConfig, SimConfig, attack_config_from_dict, con
 
 def test_hash_is_stable_and_sensitive():
     assert config_hash(SimConfig()) == config_hash(SimConfig())
-    assert config_hash(SimConfig()) != config_hash(SimConfig(rho_f=0.5))
+    assert config_hash(SimConfig()) != config_hash(SimConfig(rho_los=0.5))
 
 
 def test_from_dict_rejects_unknown_keys():
@@ -222,7 +160,7 @@ def test_replace_returns_new_config():
 Run: `.venv/bin/pytest tests/test_config.py -q`
 Expected: collection error `ModuleNotFoundError` naming a `ridbind` module from this task
 
-> **Note:** Before Step 3, replace the default values of `rho_f`, `shadow_decorr_m`, `los_decorr_m`, `ptx_m_dbm`, `rate_m_hz`, `ptx_a_dbm`, `freq_a_ghz` with the "Value used" column of `docs/literature/p0-parameters.md` wherever that column is filled. The tests below do not depend on those values.
+> **Note:** The defaults below already equal the P0 "Value used" column of `docs/literature/p0-parameters.md`.
 
 - [ ] **Step 3: Write `src/ridbind/config.py`**
 
@@ -249,7 +187,10 @@ class SimConfig:
     receiver_layout: str = "random"  # "random" | "ring"
     shadow_decorr_m: float = 20.0
     los_decorr_m: float = 20.0
-    rho_f: float = 0.7
+    # Cross-band shadowing correlation between M's and A's bands, by link state.
+    # P0 (docs/literature/p0-parameters.md): ~0 in LOS, ~0.85 in NLOS.
+    rho_los: float = 0.0
+    rho_nlos: float = 0.85
     # Flight
     altitude_m: float = 60.0
     speed_mps: float = 10.0
@@ -351,7 +292,7 @@ git commit -m "Add SimConfig, AttackConfig, and config hashing"
 ```python
 import numpy as np
 
-from ridbind.scenario.fields import GridField, correlated_pair, gaussian_field
+from ridbind.scenario.fields import GridField, gaussian_field
 
 
 def test_field_has_unit_variance():
@@ -367,12 +308,6 @@ def test_correlation_at_decorrelation_distance_is_about_one_over_e():
         z = gaussian_field(rng, 200, 2.0, 20.0)
         cors.append(np.mean(z[:-lag] * z[lag:]))
     assert abs(np.mean(cors) - np.exp(-1)) < 0.08
-
-
-def test_pair_cross_correlation_matches_rho():
-    rng = np.random.default_rng(2)
-    rs = [np.mean(a * b) for a, b in (correlated_pair(rng, 150, 2.0, 20.0, 0.6) for _ in range(10))]
-    assert abs(np.mean(rs) - 0.6) < 0.05
 
 
 def test_bilinear_sample():
@@ -416,13 +351,6 @@ def gaussian_field(rng: np.random.Generator, n: int, res_m: float, decorr_m: flo
     return field / field.std()
 
 
-def correlated_pair(rng, n, res_m, decorr_m, rho):
-    """Two fields with the same spatial correlation and cross-correlation rho."""
-    z1 = gaussian_field(rng, n, res_m, decorr_m)
-    z2 = gaussian_field(rng, n, res_m, decorr_m)
-    return z1, rho * z1 + np.sqrt(1.0 - rho**2) * z2
-
-
 @dataclass
 class GridField:
     values: np.ndarray  # (n, n), index [ix, iy]
@@ -442,7 +370,7 @@ class GridField:
 - [ ] **Step 4: Run the tests to verify they pass**
 
 Run: `.venv/bin/pytest tests/test_fields.py -q`
-Expected: `4 passed`
+Expected: `3 passed`
 
 - [ ] **Step 5: Commit**
 
@@ -484,10 +412,17 @@ def test_terrestrial_p_los_close_in():
     assert np.isclose(pl.p_los(100.0, 1.5), 18 / 100 + np.exp(-100 / 63) * (1 - 18 / 100))
 
 
-def test_nlos_never_below_los():
+def test_terrestrial_nlos_never_below_los():
+    # TR 38.901 Table 7.4.1-1: PL_UMa-NLOS = max(PL_UMa-LOS, PL'_UMa-NLOS).
     d = np.linspace(10, 2000, 50)
-    for h in (1.5, 40.0, 120.0):
-        assert np.all(pl.pl_nlos(d, h, 2.4) >= pl.pl_los(d, 2.4) - 1e-12)
+    assert np.all(pl.pl_nlos(d, 1.5, 2.4) >= pl.pl_los(d, 2.4) - 1e-12)
+
+
+def test_aerial_nlos_matches_table_b2():
+    # TR 36.777 Table B-2, UMa-AV NLOS, no max() with LOS.
+    h, d, fc = 60.0, 300.0, 2.4
+    expect = -17.5 + (46 - 7 * np.log10(h)) * np.log10(d) + 20 * np.log10(40 * np.pi * fc / 3)
+    assert np.isclose(pl.pl_nlos(d, h, fc), expect)
 
 
 def test_shadowing_sigma():
@@ -501,14 +436,16 @@ def test_shadowing_sigma():
 Run: `.venv/bin/pytest tests/test_pathloss.py -q`
 Expected: collection error `ModuleNotFoundError` naming a `ridbind` module from this task
 
-> **Note:** If Task 2 recorded a mismatch for any constant, use the standard's value here and update the matching expected value in the test before running it.
+> **Note:** Constants are verified against the standards (Task 2). Aerial NLOS has no max() with LOS, per TR 36.777 Table B-2.
 
 - [ ] **Step 3: Write `src/ridbind/channel/pathloss.py`**
 
 ```python
 """3GPP path loss: TR 36.777 Annex B UMa-AV for aerial UEs, TR 38.901 UMa below 22.5 m.
 
-Constants must be checked against the standards in Task 2 (P0) before results are reported.
+Constants checked against TR 36.777 v15.0.0 Tables B-1 to B-3 and TR 38.901 v16.1.0
+Tables 7.4.1-1 and 7.4.2-1 (docs/literature/p0-parameters.md). Simplification: the
+terrestrial LOS breakpoint (PL2) is omitted; it only affects ground links beyond ~390 m.
 """
 from __future__ import annotations
 
@@ -549,8 +486,8 @@ def pl_nlos(d3d, h_ut, fc_ghz):
     hs = np.maximum(h, AERIAL_MIN_H)
     aer = -17.5 + (46.0 - 7.0 * np.log10(hs)) * np.log10(d3d) + 20.0 * np.log10(40.0 * np.pi * fc_ghz / 3.0)
     terr = 13.54 + 39.08 * np.log10(d3d) + 20.0 * np.log10(fc_ghz) - 0.6 * (h - 1.5)
-    nlos = np.where(h <= AERIAL_MIN_H, terr, aer)
-    return np.maximum(los, nlos)
+    # TR 38.901 takes max(LOS, NLOS') for UMa; TR 36.777 Table B-2 does not for UMa-AV.
+    return np.where(h <= AERIAL_MIN_H, np.maximum(los, terr), aer)
 
 
 def sigma_sf(los, h_ut):
@@ -571,7 +508,7 @@ def pl_logdist(d3d, fc_ghz, exponent):
 - [ ] **Step 4: Run the tests to verify they pass**
 
 Run: `.venv/bin/pytest tests/test_pathloss.py -q`
-Expected: `5 passed`
+Expected: `6 passed`
 
 - [ ] **Step 5: Commit**
 
@@ -594,7 +531,7 @@ git commit -m "Add 3GPP aerial and terrestrial path-loss models"
 import numpy as np
 
 from ridbind.config import SimConfig
-from ridbind.scenario.environment import make_environment, receiver_positions
+from ridbind.scenario.environment import make_environment, receiver_positions, shadow_values
 
 
 def test_ring_layout_radius_and_height():
@@ -607,16 +544,18 @@ def test_ring_layout_radius_and_height():
 def test_environment_has_one_field_per_receiver_and_band():
     cfg = SimConfig(extent_m=200.0, grid_res_m=4.0, n_receivers=3)
     env = make_environment(np.random.default_rng(0), cfg)
-    assert len(env.shadow_m) == len(env.shadow_a) == len(env.los_u) == 3
+    assert len(env.shadow_m) == len(env.shadow_w) == len(env.los_u) == 3
     u = env.los_u[0].values
     assert u.min() >= 0.0 and u.max() <= 1.0
 
 
-def test_band_fields_are_correlated_by_rho():
-    cfg = SimConfig(extent_m=400.0, grid_res_m=4.0, n_receivers=4, rho_f=0.5)
+def test_band_a_correlation_follows_link_state():
+    cfg = SimConfig(extent_m=400.0, grid_res_m=4.0, n_receivers=4, rho_los=0.2, rho_nlos=0.8)
     env = make_environment(np.random.default_rng(0), cfg)
-    r = np.mean([np.mean(m.values * a.values) for m, a in zip(env.shadow_m, env.shadow_a)])
-    assert abs(r - 0.5) < 0.1
+    xy = np.random.default_rng(1).uniform(0, 400, size=(4000, 2))
+    for los, rho in ((np.ones(4000, bool), 0.2), (np.zeros(4000, bool), 0.8)):
+        r = np.mean([np.corrcoef(shadow_values(env, cfg, j, xy, "M", los), shadow_values(env, cfg, j, xy, "A", los))[0, 1] for j in range(4)])
+        assert abs(r - rho) < 0.1, (rho, r)
 ```
 
 - [ ] **Step 2: Run it to verify it fails**
@@ -636,14 +575,14 @@ import numpy as np
 from scipy.special import ndtr
 
 from ridbind.config import SimConfig
-from ridbind.scenario.fields import GridField, correlated_pair, gaussian_field
+from ridbind.scenario.fields import GridField, gaussian_field
 
 
 @dataclass
 class Environment:
     rx: np.ndarray  # (K, 3) true receiver positions
     shadow_m: list[GridField]  # unit-variance shadowing, band of emitter M, per receiver
-    shadow_a: list[GridField]  # same for band of emitter A
+    shadow_w: list[GridField]  # independent field; mixed with shadow_m to form band A's shadowing
     los_u: list[GridField]  # uniform(0,1) fields; LOS where u < P_LOS
 
 
@@ -662,15 +601,27 @@ def receiver_positions(rng: np.random.Generator, cfg: SimConfig) -> np.ndarray:
 def make_environment(rng: np.random.Generator, cfg: SimConfig) -> Environment:
     n = int(round(cfg.extent_m / cfg.grid_res_m)) + 1
     rx = receiver_positions(rng, cfg)
-    shadow_m, shadow_a, los_u = [], [], []
+    shadow_m, shadow_w, los_u = [], [], []
     for _ in range(cfg.n_receivers):
-        zm, za = correlated_pair(rng, n, cfg.grid_res_m, cfg.shadow_decorr_m, cfg.rho_f)
-        shadow_m.append(GridField(zm, cfg.grid_res_m))
-        shadow_a.append(GridField(za, cfg.grid_res_m))
+        shadow_m.append(GridField(gaussian_field(rng, n, cfg.grid_res_m, cfg.shadow_decorr_m), cfg.grid_res_m))
+        shadow_w.append(GridField(gaussian_field(rng, n, cfg.grid_res_m, cfg.shadow_decorr_m), cfg.grid_res_m))
         # LOS is geometric, so both bands share it.
         zl = gaussian_field(rng, n, cfg.grid_res_m, cfg.los_decorr_m)
         los_u.append(GridField(ndtr(zl), cfg.grid_res_m))
-    return Environment(rx=rx, shadow_m=shadow_m, shadow_a=shadow_a, los_u=los_u)
+    return Environment(rx=rx, shadow_m=shadow_m, shadow_w=shadow_w, los_u=los_u)
+
+
+def shadow_values(env: Environment, cfg: SimConfig, j: int, xy: np.ndarray, band: str, los: np.ndarray) -> np.ndarray:
+    """Unit-variance shadowing toward receiver j for emitter band "M" or "A".
+
+    Band A's field is rho * z_M + sqrt(1 - rho^2) * w, with rho set by the link's
+    LOS state, so the cross-band correlation is rho_los or rho_nlos per link.
+    """
+    zm = env.shadow_m[j].sample(xy)
+    if band == "M":
+        return zm
+    rho = np.where(los, cfg.rho_los, cfg.rho_nlos)
+    return rho * zm + np.sqrt(1.0 - rho**2) * env.shadow_w[j].sample(xy)
 ```
 
 - [ ] **Step 4: Run the tests to verify they pass**
@@ -1005,7 +956,7 @@ import numpy as np
 from ridbind.channel import pathloss
 from ridbind.channel.antenna import AntennaPattern
 from ridbind.config import SimConfig
-from ridbind.scenario.environment import Environment
+from ridbind.scenario.environment import Environment, shadow_values
 from ridbind.trajectories.paths import Trajectory
 
 
@@ -1030,7 +981,6 @@ def mean_received_db(env: Environment, cfg: SimConfig, pos: np.ndarray, band: st
 
     Returns (level_db, los). Pass `los` to reuse a LOS draw.
     """
-    shadow = env.shadow_m if band == "M" else env.shadow_a
     fc = cfg.freq_m_ghz if band == "M" else cfg.freq_a_ghz
     k = len(env.rx)
     d_h = pos[:, None, :2] - env.rx[None, :, :2]
@@ -1046,7 +996,7 @@ def mean_received_db(env: Environment, cfg: SimConfig, pos: np.ndarray, band: st
         pl = pathloss.pl_logdist(d3d, fc, cfg.logdist_exponent)
     else:
         raise ValueError(f"unknown pl_model {cfg.pl_model!r}")
-    z = np.column_stack([shadow[j].sample(pos[:, :2]) for j in range(k)])
+    z = np.column_stack([shadow_values(env, cfg, j, pos[:, :2], band, los[:, j]) for j in range(k)])
     return -pl + pathloss.sigma_sf(los, h) * z, los
 
 
@@ -2022,14 +1972,19 @@ def test_ratio_check():
     assert ratio_check(20.0, math.inf, 2.0) == (math.inf, True)
 
 
-def test_verdict_reads_base_and_rho_entries():
-    def entry(axis, value, rp, rb):
+def test_verdict_reads_base_and_rho_los_entries():
+    def entry(axis, rho, rp, rb):
         w = lambda r: {"windows": [{"radius_m": r}]}  # noqa: E731
-        return {"axis": axis, "value": value, "results": {"proposed": w(rp), "baseline": w(rb), "oracle": w(1.0)}}
+        res = {"proposed": w(rp), "baseline": w(rb), "oracle": w(1.0)}
+        return {"axis": axis, "value": None if axis == "base" else rho, "cfg": {"rho_los": rho}, "results": res}
 
-    summary = {"windows_s": [30], "entries": [entry("base", None, 20, 60), entry("rho_f", 0.3, 40, 60), entry("n_receivers", 4, 1, 1)]}
+    summary = {
+        "windows_s": [30],
+        "entries": [entry("base", 0.0, 90, 120), entry("rho_los", 0.3, 40, 60), entry("rho_los", 0.6, 20, 60), entry("n_receivers", 0.0, 1, 1)],
+    }
     v = verdict(json.loads(json.dumps(summary)), 30, 2.0)
-    assert v["pass"] is True and len(v["rows"]) == 2 and v["rows"][1]["pass"] is False
+    assert [r["rho_los"] for r in v["rows"]] == [0.0, 0.3, 0.6]
+    assert v["pass"] is False and v["break_even_rho_los"] == 0.6
 ```
 
 - [ ] **Step 2: Run it to verify it fails**
@@ -2064,29 +2019,38 @@ def verdict(summary: dict, window_s: float, factor: float) -> dict:
     wi = summary["windows_s"].index(window_s)
     rows = []
     for e in summary["entries"]:
-        if e["axis"] not in ("base", "rho_f"):
+        if e["axis"] not in ("base", "rho_los"):
             continue
         rp = e["results"]["proposed"]["windows"][wi]["radius_m"]
         rb = e["results"]["baseline"]["windows"][wi]["radius_m"]
         ratio, ok = ratio_check(rp, rb, factor)
-        rows.append({"axis": e["axis"], "value": e["value"], "r_proposed": rp, "r_baseline": rb, "ratio": ratio, "pass": ok})
-    base = next(r for r in rows if r["axis"] == "base")
-    return {"window_s": window_s, "factor": factor, "pass": base["pass"], "rows": rows}
+        rows.append({"rho_los": e["cfg"]["rho_los"], "base": e["axis"] == "base", "r_proposed": rp, "r_baseline": rb, "ratio": ratio, "pass": ok})
+    rows.sort(key=lambda r: r["rho_los"])
+    base = next(r for r in rows if r["base"])
+    # Break-even: the lowest swept rho_los from which the criterion holds at every higher value.
+    break_even = None
+    for i, r in enumerate(rows):
+        if all(x["pass"] for x in rows[i:]):
+            break_even = r["rho_los"]
+            break
+    return {"window_s": window_s, "factor": factor, "pass": base["pass"], "break_even_rho_los": break_even, "rows": rows}
 
 
-def to_markdown(v: dict, rho_base: float) -> str:
+def to_markdown(v: dict, rho_los: float, rho_nlos: float) -> str:
     head = "PASS" if v["pass"] else "FAIL"
     lines = [
         f"# Kill-criterion verdict: {head}",
         "",
-        f"Criterion: at the literature-based rho_f = {rho_base}, the proposed binding radius must be at least "
-        f"{v['factor']}x smaller than localize-then-compare, at T = {v['window_s']} s.",
+        f"Criterion: at the literature-based rho_los = {rho_los}, rho_nlos = {rho_nlos}, the proposed binding radius "
+        f"must be at least {v['factor']}x smaller than localize-then-compare, at T = {v['window_s']} s.",
         "",
-        "| config | proposed radius (m) | baseline radius (m) | ratio | pass |",
+        f"Break-even rho_los (criterion holds from here upward): {v['break_even_rho_los']}",
+        "",
+        "| rho_los | proposed radius (m) | baseline radius (m) | ratio | pass |",
         "|---|---|---|---|---|",
     ]
     for r in v["rows"]:
-        name = "base" if r["axis"] == "base" else f"rho_f={r['value']}"
+        name = f"{r['rho_los']} (base)" if r["base"] else f"{r['rho_los']}"
         lines.append(f"| {name} | {r['r_proposed']:.1f} | {r['r_baseline']:.1f} | {r['ratio']:.2f} | {r['pass']} |")
     if not v["pass"]:
         lines += ["", "Pivot per spec: same-band emitter pairs, or TDOA with synchronized receivers. Do not tune the detector to pass."]
@@ -2103,7 +2067,8 @@ def main(argv=None) -> None:
     summary = json.loads(path.read_text())
     spec = json.loads((path.parent / "config.json").read_text())["spec"]
     v = verdict(summary, args.window_s, args.factor)
-    md = to_markdown(v, sim_config_from_dict(spec.get("base", {})).rho_f)
+    base = sim_config_from_dict(spec.get("base", {}))
+    md = to_markdown(v, base.rho_los, base.rho_nlos)
     (path.parent / "verdict.md").write_text(md)
     print(md)
 
@@ -2353,7 +2318,7 @@ git commit -m "Add E2 figures: P_D vs separation and radius vs sweep axis"
 ```yaml
 base: {extent_m: 400.0, grid_res_m: 4.0, n_receivers: 5, duration_s: 20.0, localizer_res_m: 20.0}
 attack: {kind: follower}
-sweep: {n_receivers: [4]}
+sweep: {n_receivers: [4], rho_los: [0.9]}
 seps_m: [0, 20, 80]
 windows_s: [10, 20]
 p_fa: 0.1
@@ -2474,7 +2439,8 @@ attack: {kind: follower, lag_s: 0.0, jitter_m: 0.0}
 sweep:
   n_receivers: [4, 6, 12]
   shadow_decorr_m: [10.0, 50.0]
-  rho_f: [0.3, 0.5, 0.9]
+  rho_los: [0.3, 0.5, 0.7, 0.9]
+  rho_nlos: [0.5]
   altitude_m: [30.0, 120.0]
   speed_mps: [5.0, 15.0]
 seps_m: [0, 5, 10, 20, 40, 80, 160, 320]
@@ -2532,7 +2498,7 @@ tests:
 
 - [ ] **Step 2: Align the E2 sweep with P0**
 
-In `configs/e2_binding_radius.yaml`, set `sweep.rho_f` to include both endpoints of the P0 range for rho_f, plus 0.3 and 0.9 if they are outside it. Do the same for `shadow_decorr_m` with the P0 range. `base: {}` means SimConfig defaults, which are the P0 values from Task 3.
+The config above already sweeps `rho_los` over 0.3–0.9 around the P0 base of 0.0, plus a `rho_nlos` sensitivity at 0.5, and `shadow_decorr_m` over 10 and 50 m around 20 m. `base: {}` means SimConfig defaults, which are the P0 values. Confirm these match `docs/literature/p0-parameters.md`; no edit is expected.
 
 - [ ] **Step 3: Run E1**
 
@@ -2607,12 +2573,12 @@ Expected: one line per test, then `wrote results/e4/e4_robustness_<hash>/summary
 
 Sections, each with numbers copied from the `summary.json` files and the run directory name (hash) they came from:
 
-1. **Verdict:** PASS/FAIL, the base-config radii at T = 30 s for all three detectors, and the ratio.
+1. **Verdict:** PASS/FAIL, the base-config radii at T = 30 s for all three detectors, the ratio, and the break-even rho_los.
 2. **E1:** the P_FA table per test, detector and window.
 3. **E2:** radius per sweep point at T = 30 s and 60 s; name the figures.
 4. **E3:** detected fraction and median time to decision per attack and detector.
 5. **E4:** P_FA and P_D per test, both calibrated on base and calibrated on the test config.
-6. **Limitations observed:** anything the runs exposed, e.g. formation decoys inside the radius, or sensitivity to rho_f.
+6. **Limitations observed:** anything the runs exposed, e.g. formation decoys inside the radius, or sensitivity to rho_los.
 
 Follow research-writing-voice: report numbers beside their metric, and state claims with their conditions (simulation, parameter values from P0).
 
@@ -2620,7 +2586,7 @@ Follow research-writing-voice: report numbers beside their metric, and state cla
 
 Tick the completed P0–P3 checkboxes, set the progress percentage, and replace "Next actions" with the post-verdict branch:
 - PASS → write plans for E5 (fingerprint), E6 (UTM loop), and the paper draft.
-- FAIL → write a spec section for the pivot.
+- FAIL → write a spec section for the same-band pivot, with measuring same-band LOS correlation on cheap hardware as its decisive experiment.
 
 - [ ] **Step 3: Commit**
 
