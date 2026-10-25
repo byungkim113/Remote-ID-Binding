@@ -2595,3 +2595,24 @@ Tick the completed P0–P3 checkboxes, set the progress percentage, and replace 
 git add docs/results/p3-results.md PLAN.md
 git commit -m "Record P3 results and kill-criterion verdict"
 ```
+
+---
+
+## Execution deviations log
+
+Where the committed code differs from the code blocks above, the committed code is authoritative.
+
+1. **2026-10-24, Task 18 (plots):** unreached radii are staggered per detector (`cap * (1.1 + 0.1 k)`) so coinciding hollow markers stay visible. Commit 7517176.
+2. **2026-10-24, Task 20 (E1):** the first E1 control run flagged P_FA 0.003 for the proposed detector at T = 30 s (Wilson interval [0.0014, 0.0065]). Systematic debugging found:
+   - calibration is unbiased: median P_FA 0.0095 over 400 environment splits;
+   - the Wilson check ignored threshold-estimation error and environment clustering: 40 trials per environment, ICC 0.04–0.20;
+   - no single outlier environment: 19 calibration exceedances came from 14 environments.
+
+   Fix, commit 819c4cf:
+   - `bootstrap_rate_interval` in `detectors/calibration.py`: an environment-cluster bootstrap that re-estimates the threshold. It is paired for E2 and unpaired for E1/E4 base calibration.
+   - `trial_envs` in `experiments/engine.py`.
+   - `rates()` now reports `ci` (cluster) and `ci_iid` (Wilson).
+   - Full configs use `n_null: 4000`, `n_env: 400`.
+   - **New Task 20 Step 4 criterion:** the control test's cluster `ci` must contain 0.01 for every detector and window.
+
+   The kill criterion and detectors are unchanged.
