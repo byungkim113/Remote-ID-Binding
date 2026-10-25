@@ -20,7 +20,7 @@ R95_PER_SIGMA = 2.448
 class TrainingFlight:
     obs_m: Observations  # Remote ID module
     obs_a: Observations  # airframe downlink
-    claimed: Trajectory  # position the Remote ID broadcast reports
+    claimed: Trajectory  # position label for map learning: Remote ID claim or airframe TDOA fix
     poisoned: bool
 
 
@@ -30,8 +30,22 @@ def claimed_track(rng, true: Trajectory, cfg: SimConfig) -> Trajectory:
     return Trajectory(t=true.t, pos=true.pos + ou_noise(rng, true.t, std, cfg.map_claim_tau_s))
 
 
+def tdoa_track(rng, true: Trajectory, r95: float, bin_s: float) -> Trajectory:
+    """Airframe fixes from downlink TDOA: horizontal error drawn once per bin, independent across bins."""
+    std = r95 / R95_PER_SIGMA
+    b = np.floor(true.t / bin_s).astype(int)
+    noise = rng.normal(0.0, std, size=(b.max() + 1, 2))
+    pos = true.pos.copy()
+    pos[:, :2] += noise[b]
+    return Trajectory(t=true.t, pos=pos)
+
+
 def training_flights(rng, env: Environment, cfg: SimConfig, n: int) -> list[TrainingFlight]:
-    """n compliant flights; a fraction map_poison_frac report a shifted track."""
+    """n compliant flights labelled by Remote ID claims or by airframe TDOA fixes.
+
+    With claim labels a fraction map_poison_frac report a shifted track; with TDOA
+    labels the verifier measures positions itself, so a false claim cannot reach the map.
+    """
     out = []
     for _ in range(n):
         alt = cfg.altitude_m + rng.uniform(-cfg.map_alt_jitter_m, cfg.map_alt_jitter_m)
@@ -42,6 +56,9 @@ def training_flights(rng, env: Environment, cfg: SimConfig, n: int) -> list[Trai
         fcfg = cfg.replace(ptx_m_dbm=cfg.ptx_m_dbm + dp, ptx_a_dbm=cfg.ptx_a_dbm + dp)
         obs_a = observe(rng, env, fcfg, true, "A", random_pattern(rng, cfg.antenna_sigma_db))
         obs_m = observe(rng, env, fcfg, true, "M", random_pattern(rng, cfg.antenna_sigma_db))
+        if cfg.hyb_label_source == "tdoa":
+            out.append(TrainingFlight(obs_m=obs_m, obs_a=obs_a, claimed=tdoa_track(rng, true, cfg.hyb_track_r95_m, cfg.bin_s), poisoned=False))
+            continue
         claimed = claimed_track(rng, true, cfg)
         poisoned = bool(rng.random() < cfg.map_poison_frac)
         if poisoned:

@@ -64,6 +64,10 @@ class SimConfig:
     map_poison_offset_m: float = 200.0  # poisoned flights shift their claimed track by this
     map_robust: bool = True  # drop training flights whose residuals are outliers
     map_res_m: float = 5.0  # radio-map and trajectory-fit grid
+    # Hybrid binding: downlink TDOA fixes the airframe (spec 2026-10-25-hybrid-binding-design.md)
+    hyb_enabled: bool = False
+    hyb_label_source: str = "claim"  # "claim" (Remote ID positions) | "tdoa" (airframe TDOA fixes)
+    hyb_track_r95_m: float = 10.0  # 95% horizontal error of a per-bin airframe TDOA fix
     track_vmax_mps: float = 20.0  # speed limit for trajectory fits
 
     def replace(self, **changes) -> "SimConfig":

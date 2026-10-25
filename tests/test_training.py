@@ -26,3 +26,26 @@ def test_poisoned_flights_shift_their_claimed_track():
     for f in fl:
         step = np.linalg.norm(np.diff(f.claimed.pos[:, :2], axis=0), axis=1)
         assert np.allclose(step[step > 0].max(), cfg.speed_mps * cfg.dt_s, atol=1e-6)
+
+
+def test_tdoa_fixes_have_requested_radius_and_vary_independently_per_bin():
+    from ridbind.maps.training import tdoa_track
+
+    t = np.arange(0.0, 4000.0, 0.1)
+    true = Trajectory(t=t, pos=np.zeros((len(t), 3)))
+    fix = tdoa_track(np.random.default_rng(0), true, r95=10.0, bin_s=1.0)
+    per_bin = fix.pos[::10, :2]  # one sample per 1 s bin
+    err = np.linalg.norm(per_bin, axis=1)
+    assert abs(np.quantile(err, 0.95) - 10.0) < 0.6
+    assert abs(np.corrcoef(per_bin[:-1, 0], per_bin[1:, 0])[0, 1]) < 0.05
+    assert np.allclose(fix.pos[0:10], fix.pos[0])  # constant within a bin
+
+
+def test_tdoa_labels_cannot_be_poisoned_by_false_claims():
+    cfg = SMALL.replace(hyb_label_source="tdoa", hyb_track_r95_m=5.0, map_poison_frac=1.0, map_poison_offset_m=500.0)
+    env = make_environment(np.random.default_rng(0), cfg)
+    fl = training_flights(np.random.default_rng(1), env, cfg, 3)
+    assert not any(f.poisoned for f in fl)
+    for f in fl:
+        # Labels stay within the domain; a 500 m claim shift would push them far outside it.
+        assert np.all(np.abs(f.claimed.pos[:, :2] - cfg.extent_m / 2) < cfg.extent_m)
