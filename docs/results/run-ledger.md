@@ -17,5 +17,8 @@ Every experiment run, whether it ran to completion, and why any run stopped earl
 | Fused v2 gating points | `results/fv2/e2_27d3c84ca5` | complete (2 planned points) | FAIL at base (r = 15); PASS at tau 5 s. | base, hyb_tdoa_tau_s=5.0 |
 | Fused v3 calibration | `results/fv3c/fv3_calibration_772959c981` | complete (control) | All 9 fused cells inside their 95% intervals. |  |
 | Fused v3 gating points | `results/fv3/e2_4ca20a5fea` | complete (2 planned points) | PASS at both points; final simulation iteration (pre-registered bb7be0c). | base, hyb_tdoa_tau_s=5.0 |
+| Fused v3 suite S1 (attacks, E3) | `results/v3s1/e3_8451d64e4f` | complete | Summary saved; CLI crashed after writing it while printing (fixed in ccd065e). |  |
+| Fused v3 suite S2 (radius sweep) | `results/v3s2/e2_caeaa747fe` | complete (8 points) | Base point reproduces the v3 gating run exactly. |  |
+| Fused v3 suite S3 (mismatch) | `results/v3s3/v3_robustness_40389886bc` | complete (7 tests) |  |  |
 
 Rules applied: a sweep was stopped early only when its pre-registered verdict was already determined (every gating point must pass, and one had failed). Points that were not run are stated, not imputed.
