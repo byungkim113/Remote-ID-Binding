@@ -64,7 +64,7 @@ def main(argv=None) -> None:
     out_dir = make_run_dir(args.out, "e3", spec)
     r = evaluate(spec, args.workers)
     write_json(out_dir / "summary.json", r)
-    for d in detector_names(base):
+    for d in r:
         print(d, {k: v["frac_detected"] for k, v in r[d]["attacks"].items()})
     print(f"wrote {out_dir / 'summary.json'}")
 
