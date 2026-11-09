@@ -1,0 +1,31 @@
+purpose: smoke
+seed: 991
+bootstrap_seed: 997
+n_boot: 50
+base:
+  extent_m: 200.0
+  grid_res_m: 10.0
+  n_receivers: 4
+  duration_s: 6.0
+  localizer_res_m: 20.0
+  map_n_train: 5
+  map_n_holdout: 2
+  map_res_m: 20.0
+  map_bandwidth_m: 20.0
+  hyb_enabled: true
+  hyb_label_source: tdoa
+  map_nll_whiten: true
+  hyb_soft_anchor: true
+attack: {kind: follower, lag_s: 0.0, jitter_m: 0.0}
+conditions:
+  - {name: independent, overrides: {}}
+  - {name: persistent, overrides: {hyb_tdoa_tau_s: 5.0}}
+windows_s: [3, 6]
+seps_m: [10, 30]
+p_fa: 0.1
+target_pd: 0.9
+n_cal: 20
+n_honest: 20
+n_alt: 8
+n_env: 2
+n_min: 20

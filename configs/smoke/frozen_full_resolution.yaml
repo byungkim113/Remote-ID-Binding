@@ -1,0 +1,18 @@
+# Runtime benchmark only: full spatial/temporal resolution, too few flights for inference.
+purpose: smoke
+seed: 2026110900
+bootstrap_seed: 2026110909
+n_boot: 10
+base: {map_n_train: 300, hyb_enabled: true, hyb_label_source: tdoa, hyb_track_r95_m: 10.0, hyb_tdoa_tau_s: 0.0, map_nll_whiten: true, hyb_soft_anchor: true}
+attack: {kind: follower, lag_s: 0.0, jitter_m: 0.0}
+conditions:
+  - {name: independent, overrides: {}}
+windows_s: [10, 30, 60]
+seps_m: [20, 80, 320]
+p_fa: 0.01
+target_pd: 0.9
+n_cal: 4
+n_honest: 4
+n_alt: 2
+n_env: 2
+n_min: 4

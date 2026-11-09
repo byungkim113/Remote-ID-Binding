@@ -12,7 +12,7 @@ from ridbind.config import AttackConfig, SimConfig
 from ridbind.detectors.binning import bin_centers, pairwise_diffs
 from ridbind.detectors.joint import MapDetector
 from ridbind.detectors.localize import Localizer, track_distance_series
-from ridbind.detectors.tdoa import TDOA_ONLY_R95, module_fixes, tdoa_only_series
+from ridbind.detectors.tdoa import TDOA_ONLY_R95, module_fixes, tdoa_gls_series, tdoa_only_series
 from ridbind.detectors.statistics import consistency_series, oracle_series, window_stat
 from ridbind.maps.learn import learn_maps
 from ridbind.maps.training import claimed_track, tdoa_track, training_flights
@@ -24,13 +24,17 @@ DETECTORS = ("proposed", "baseline", "oracle")
 MAP_DETECTORS = ("joint", "map_localize", "claim_check")
 HYBRID_DETECTORS = ("hybrid",) + tuple(f"tdoa_only_{int(r)}" for r in TDOA_ONLY_R95)
 FUSED_DETECTORS = tuple(f"fused_{int(r)}" for r in TDOA_ONLY_R95)
+TIMING_GLS_DETECTORS = tuple(f"tdoa_gls_{int(r)}" for r in TDOA_ONLY_R95)
 
 
 def detector_names(cfg: SimConfig) -> tuple[str, ...]:
+    if cfg.timing_gls_enabled and not cfg.hyb_enabled:
+        raise ValueError("timing_gls_enabled requires hyb_enabled")
     if cfg.hyb_enabled and cfg.map_n_train <= 0:
         raise ValueError("hyb_enabled needs learned maps (map_n_train > 0)")
     names = DETECTORS + (MAP_DETECTORS if cfg.map_n_train > 0 else ())
-    return names + (HYBRID_DETECTORS + FUSED_DETECTORS if cfg.hyb_enabled else ())
+    names += HYBRID_DETECTORS + FUSED_DETECTORS if cfg.hyb_enabled else ()
+    return names + (TIMING_GLS_DETECTORS if cfg.timing_gls_enabled else ())
 
 
 @dataclass(frozen=True)
@@ -69,6 +73,8 @@ def run_trial(rng, env: Environment, cfg: SimConfig, attack: AttackConfig, local
         out.update(mapdet.series(d_m, d_a, claimed[:, :2], airframe_fix_xy=fixes, module_fix_xy=mfix))
         if cfg.hyb_enabled:
             out.update(tdoa_only_series(fixes, mfix))
+            if cfg.timing_gls_enabled:
+                out.update(tdoa_gls_series(fixes, mfix, cfg.hyb_track_r95_m, cfg.hyb_tdoa_tau_s, cfg.bin_s))
     return out
 
 
