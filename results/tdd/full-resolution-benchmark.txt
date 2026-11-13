@@ -1,0 +1,21 @@
+independent: calibrating 4 flights in 2 environments
+independent: evaluating 10 held-out flights
+independent: archived and analyzed (11.8 s)
+       12.14 real        22.67 user         0.46 sys
+           552288256  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              173038  page reclaims
+                 619  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                 862  voluntary context switches
+               10547  involuntary context switches
+          6952529138  instructions retired
+          1973099108  cycles elapsed
+            71631376  peak memory footprint

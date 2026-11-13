@@ -1,0 +1,293 @@
+FFFFFFFFFFF                                                              [100%]
+=================================== FAILURES ===================================
+____________ test_invalid_protocols_fail_before_simulation[change0] ____________
+
+change = {'seps_m': [10, 5]}
+
+    @pytest.mark.parametrize("change", [
+        {"seps_m": [10, 5]}, {"windows_s": [6, 3]}, {"n_cal": 19},
+        {"conditions": [{"name": "a"}, {"name": "a"}]}, {"seed": -1},
+        {"n_alt": 0}, {"windows_s": [7]}, {"unexpected": True},
+    ])
+    def test_invalid_protocols_fail_before_simulation(change):
+        with pytest.raises(ValueError):
+>           api().resolve_protocol({**small_protocol(), **change})
+            ^^^^^
+
+tests/test_frozen.py:38: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def api():
+        name = "ridbind.experiments.frozen"
+>       assert importlib.util.find_spec(name) is not None, "frozen evaluation runner is missing"
+E       AssertionError: frozen evaluation runner is missing
+E       assert None is not None
+E        +  where None = <function find_spec at 0x102214b80>('ridbind.experiments.frozen')
+E        +    where <function find_spec at 0x102214b80> = <module 'importlib.util' (frozen)>.find_spec
+E        +      where <module 'importlib.util' (frozen)> = importlib.util
+
+tests/test_frozen.py:11: AssertionError
+____________ test_invalid_protocols_fail_before_simulation[change1] ____________
+
+change = {'windows_s': [6, 3]}
+
+    @pytest.mark.parametrize("change", [
+        {"seps_m": [10, 5]}, {"windows_s": [6, 3]}, {"n_cal": 19},
+        {"conditions": [{"name": "a"}, {"name": "a"}]}, {"seed": -1},
+        {"n_alt": 0}, {"windows_s": [7]}, {"unexpected": True},
+    ])
+    def test_invalid_protocols_fail_before_simulation(change):
+        with pytest.raises(ValueError):
+>           api().resolve_protocol({**small_protocol(), **change})
+            ^^^^^
+
+tests/test_frozen.py:38: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def api():
+        name = "ridbind.experiments.frozen"
+>       assert importlib.util.find_spec(name) is not None, "frozen evaluation runner is missing"
+E       AssertionError: frozen evaluation runner is missing
+E       assert None is not None
+E        +  where None = <function find_spec at 0x102214b80>('ridbind.experiments.frozen')
+E        +    where <function find_spec at 0x102214b80> = <module 'importlib.util' (frozen)>.find_spec
+E        +      where <module 'importlib.util' (frozen)> = importlib.util
+
+tests/test_frozen.py:11: AssertionError
+____________ test_invalid_protocols_fail_before_simulation[change2] ____________
+
+change = {'n_cal': 19}
+
+    @pytest.mark.parametrize("change", [
+        {"seps_m": [10, 5]}, {"windows_s": [6, 3]}, {"n_cal": 19},
+        {"conditions": [{"name": "a"}, {"name": "a"}]}, {"seed": -1},
+        {"n_alt": 0}, {"windows_s": [7]}, {"unexpected": True},
+    ])
+    def test_invalid_protocols_fail_before_simulation(change):
+        with pytest.raises(ValueError):
+>           api().resolve_protocol({**small_protocol(), **change})
+            ^^^^^
+
+tests/test_frozen.py:38: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def api():
+        name = "ridbind.experiments.frozen"
+>       assert importlib.util.find_spec(name) is not None, "frozen evaluation runner is missing"
+E       AssertionError: frozen evaluation runner is missing
+E       assert None is not None
+E        +  where None = <function find_spec at 0x102214b80>('ridbind.experiments.frozen')
+E        +    where <function find_spec at 0x102214b80> = <module 'importlib.util' (frozen)>.find_spec
+E        +      where <module 'importlib.util' (frozen)> = importlib.util
+
+tests/test_frozen.py:11: AssertionError
+____________ test_invalid_protocols_fail_before_simulation[change3] ____________
+
+change = {'conditions': [{'name': 'a'}, {'name': 'a'}]}
+
+    @pytest.mark.parametrize("change", [
+        {"seps_m": [10, 5]}, {"windows_s": [6, 3]}, {"n_cal": 19},
+        {"conditions": [{"name": "a"}, {"name": "a"}]}, {"seed": -1},
+        {"n_alt": 0}, {"windows_s": [7]}, {"unexpected": True},
+    ])
+    def test_invalid_protocols_fail_before_simulation(change):
+        with pytest.raises(ValueError):
+>           api().resolve_protocol({**small_protocol(), **change})
+            ^^^^^
+
+tests/test_frozen.py:38: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def api():
+        name = "ridbind.experiments.frozen"
+>       assert importlib.util.find_spec(name) is not None, "frozen evaluation runner is missing"
+E       AssertionError: frozen evaluation runner is missing
+E       assert None is not None
+E        +  where None = <function find_spec at 0x102214b80>('ridbind.experiments.frozen')
+E        +    where <function find_spec at 0x102214b80> = <module 'importlib.util' (frozen)>.find_spec
+E        +      where <module 'importlib.util' (frozen)> = importlib.util
+
+tests/test_frozen.py:11: AssertionError
+____________ test_invalid_protocols_fail_before_simulation[change4] ____________
+
+change = {'seed': -1}
+
+    @pytest.mark.parametrize("change", [
+        {"seps_m": [10, 5]}, {"windows_s": [6, 3]}, {"n_cal": 19},
+        {"conditions": [{"name": "a"}, {"name": "a"}]}, {"seed": -1},
+        {"n_alt": 0}, {"windows_s": [7]}, {"unexpected": True},
+    ])
+    def test_invalid_protocols_fail_before_simulation(change):
+        with pytest.raises(ValueError):
+>           api().resolve_protocol({**small_protocol(), **change})
+            ^^^^^
+
+tests/test_frozen.py:38: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def api():
+        name = "ridbind.experiments.frozen"
+>       assert importlib.util.find_spec(name) is not None, "frozen evaluation runner is missing"
+E       AssertionError: frozen evaluation runner is missing
+E       assert None is not None
+E        +  where None = <function find_spec at 0x102214b80>('ridbind.experiments.frozen')
+E        +    where <function find_spec at 0x102214b80> = <module 'importlib.util' (frozen)>.find_spec
+E        +      where <module 'importlib.util' (frozen)> = importlib.util
+
+tests/test_frozen.py:11: AssertionError
+____________ test_invalid_protocols_fail_before_simulation[change5] ____________
+
+change = {'n_alt': 0}
+
+    @pytest.mark.parametrize("change", [
+        {"seps_m": [10, 5]}, {"windows_s": [6, 3]}, {"n_cal": 19},
+        {"conditions": [{"name": "a"}, {"name": "a"}]}, {"seed": -1},
+        {"n_alt": 0}, {"windows_s": [7]}, {"unexpected": True},
+    ])
+    def test_invalid_protocols_fail_before_simulation(change):
+        with pytest.raises(ValueError):
+>           api().resolve_protocol({**small_protocol(), **change})
+            ^^^^^
+
+tests/test_frozen.py:38: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def api():
+        name = "ridbind.experiments.frozen"
+>       assert importlib.util.find_spec(name) is not None, "frozen evaluation runner is missing"
+E       AssertionError: frozen evaluation runner is missing
+E       assert None is not None
+E        +  where None = <function find_spec at 0x102214b80>('ridbind.experiments.frozen')
+E        +    where <function find_spec at 0x102214b80> = <module 'importlib.util' (frozen)>.find_spec
+E        +      where <module 'importlib.util' (frozen)> = importlib.util
+
+tests/test_frozen.py:11: AssertionError
+____________ test_invalid_protocols_fail_before_simulation[change6] ____________
+
+change = {'windows_s': [7]}
+
+    @pytest.mark.parametrize("change", [
+        {"seps_m": [10, 5]}, {"windows_s": [6, 3]}, {"n_cal": 19},
+        {"conditions": [{"name": "a"}, {"name": "a"}]}, {"seed": -1},
+        {"n_alt": 0}, {"windows_s": [7]}, {"unexpected": True},
+    ])
+    def test_invalid_protocols_fail_before_simulation(change):
+        with pytest.raises(ValueError):
+>           api().resolve_protocol({**small_protocol(), **change})
+            ^^^^^
+
+tests/test_frozen.py:38: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def api():
+        name = "ridbind.experiments.frozen"
+>       assert importlib.util.find_spec(name) is not None, "frozen evaluation runner is missing"
+E       AssertionError: frozen evaluation runner is missing
+E       assert None is not None
+E        +  where None = <function find_spec at 0x102214b80>('ridbind.experiments.frozen')
+E        +    where <function find_spec at 0x102214b80> = <module 'importlib.util' (frozen)>.find_spec
+E        +      where <module 'importlib.util' (frozen)> = importlib.util
+
+tests/test_frozen.py:11: AssertionError
+____________ test_invalid_protocols_fail_before_simulation[change7] ____________
+
+change = {'unexpected': True}
+
+    @pytest.mark.parametrize("change", [
+        {"seps_m": [10, 5]}, {"windows_s": [6, 3]}, {"n_cal": 19},
+        {"conditions": [{"name": "a"}, {"name": "a"}]}, {"seed": -1},
+        {"n_alt": 0}, {"windows_s": [7]}, {"unexpected": True},
+    ])
+    def test_invalid_protocols_fail_before_simulation(change):
+        with pytest.raises(ValueError):
+>           api().resolve_protocol({**small_protocol(), **change})
+            ^^^^^
+
+tests/test_frozen.py:38: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def api():
+        name = "ridbind.experiments.frozen"
+>       assert importlib.util.find_spec(name) is not None, "frozen evaluation runner is missing"
+E       AssertionError: frozen evaluation runner is missing
+E       assert None is not None
+E        +  where None = <function find_spec at 0x102214b80>('ridbind.experiments.frozen')
+E        +    where <function find_spec at 0x102214b80> = <module 'importlib.util' (frozen)>.find_spec
+E        +      where <module 'importlib.util' (frozen)> = importlib.util
+
+tests/test_frozen.py:11: AssertionError
+________________ test_resolves_defaults_and_disjoint_pool_seeds ________________
+
+    def test_resolves_defaults_and_disjoint_pool_seeds():
+>       spec = api().resolve_protocol(small_protocol())
+               ^^^^^
+
+tests/test_frozen.py:42: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def api():
+        name = "ridbind.experiments.frozen"
+>       assert importlib.util.find_spec(name) is not None, "frozen evaluation runner is missing"
+E       AssertionError: frozen evaluation runner is missing
+E       assert None is not None
+E        +  where None = <function find_spec at 0x102214b80>('ridbind.experiments.frozen')
+E        +    where <function find_spec at 0x102214b80> = <module 'importlib.util' (frozen)>.find_spec
+E        +      where <module 'importlib.util' (frozen)> = importlib.util
+
+tests/test_frozen.py:11: AssertionError
+_______ test_real_simulator_run_archives_thresholds_and_replays_exactly ________
+
+tmp_path = PosixPath('/Volumes/PortableSSD/rid-binding-validation-20261106/results/frozen-test-tmp/test_real_simulator_run_archiv0')
+
+    def test_real_simulator_run_archives_thresholds_and_replays_exactly(tmp_path):
+>       runner = api()
+                 ^^^^^
+
+tests/test_frozen.py:50: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def api():
+        name = "ridbind.experiments.frozen"
+>       assert importlib.util.find_spec(name) is not None, "frozen evaluation runner is missing"
+E       AssertionError: frozen evaluation runner is missing
+E       assert None is not None
+E        +  where None = <function find_spec at 0x102214b80>('ridbind.experiments.frozen')
+E        +    where <function find_spec at 0x102214b80> = <module 'importlib.util' (frozen)>.find_spec
+E        +      where <module 'importlib.util' (frozen)> = importlib.util
+
+tests/test_frozen.py:11: AssertionError
+___________________ test_analysis_only_requires_saved_trials ___________________
+
+tmp_path = PosixPath('/Volumes/PortableSSD/rid-binding-validation-20261106/results/frozen-test-tmp/test_analysis_only_requires_sa0')
+
+    def test_analysis_only_requires_saved_trials(tmp_path):
+        with pytest.raises(FileNotFoundError, match="archive|manifest"):
+>           api().run_protocol(small_protocol(), tmp_path, analysis_only=True)
+            ^^^^^
+
+tests/test_frozen.py:75: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def api():
+        name = "ridbind.experiments.frozen"
+>       assert importlib.util.find_spec(name) is not None, "frozen evaluation runner is missing"
+E       AssertionError: frozen evaluation runner is missing
+E       assert None is not None
+E        +  where None = <function find_spec at 0x102214b80>('ridbind.experiments.frozen')
+E        +    where <function find_spec at 0x102214b80> = <module 'importlib.util' (frozen)>.find_spec
+E        +      where <module 'importlib.util' (frozen)> = importlib.util
+
+tests/test_frozen.py:11: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_frozen.py::test_invalid_protocols_fail_before_simulation[change0]
+FAILED tests/test_frozen.py::test_invalid_protocols_fail_before_simulation[change1]
+FAILED tests/test_frozen.py::test_invalid_protocols_fail_before_simulation[change2]
+FAILED tests/test_frozen.py::test_invalid_protocols_fail_before_simulation[change3]
+FAILED tests/test_frozen.py::test_invalid_protocols_fail_before_simulation[change4]
+FAILED tests/test_frozen.py::test_invalid_protocols_fail_before_simulation[change5]
+FAILED tests/test_frozen.py::test_invalid_protocols_fail_before_simulation[change6]
+FAILED tests/test_frozen.py::test_invalid_protocols_fail_before_simulation[change7]
+FAILED tests/test_frozen.py::test_resolves_defaults_and_disjoint_pool_seeds
+FAILED tests/test_frozen.py::test_real_simulator_run_archives_thresholds_and_replays_exactly
+FAILED tests/test_frozen.py::test_analysis_only_requires_saved_trials - Asser...
+11 failed in 0.28s

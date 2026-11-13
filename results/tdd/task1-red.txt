@@ -1,0 +1,415 @@
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF                             [100%]
+=================================== FAILURES ===================================
+___________ test_every_prefix_agrees_with_dense_covariance_gls[0.0] ____________
+tests/test_timing_gls.py:47: in test_every_prefix_agrees_with_dense_covariance_gls
+    actual = _gls(airframe, fixes, tau_s=tau, step_s=0.7)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_timing_gls.py:20: in _gls
+    assert callable(function), "the known-covariance timing GLS comparator is missing"
+E   AssertionError: the known-covariance timing GLS comparator is missing
+E   assert False
+E    +  where False = callable(None)
+___________ test_every_prefix_agrees_with_dense_covariance_gls[5.0] ____________
+tests/test_timing_gls.py:47: in test_every_prefix_agrees_with_dense_covariance_gls
+    actual = _gls(airframe, fixes, tau_s=tau, step_s=0.7)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_timing_gls.py:20: in _gls
+    assert callable(function), "the known-covariance timing GLS comparator is missing"
+E   AssertionError: the known-covariance timing GLS comparator is missing
+E   assert False
+E    +  where False = callable(None)
+_______ test_score_is_invariant_to_shared_rotation_and_translation[0.0] ________
+tests/test_timing_gls.py:65: in test_score_is_invariant_to_shared_rotation_and_translation
+    actual = _gls(airframe, fixes, tau_s=tau)["tdoa_gls_50"]
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_timing_gls.py:20: in _gls
+    assert callable(function), "the known-covariance timing GLS comparator is missing"
+E   AssertionError: the known-covariance timing GLS comparator is missing
+E   assert False
+E    +  where False = callable(None)
+_______ test_score_is_invariant_to_shared_rotation_and_translation[5.0] ________
+tests/test_timing_gls.py:65: in test_score_is_invariant_to_shared_rotation_and_translation
+    actual = _gls(airframe, fixes, tau_s=tau)["tdoa_gls_50"]
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_timing_gls.py:20: in _gls
+    assert callable(function), "the known-covariance timing GLS comparator is missing"
+E   AssertionError: the known-covariance timing GLS comparator is missing
+E   assert False
+E    +  where False = callable(None)
+___________ test_independent_samples_accumulate_information_linearly ___________
+tests/test_timing_gls.py:73: in test_independent_samples_accumulate_information_linearly
+    scores = np.cumsum(_gls(airframe, fixes)["tdoa_gls_50"])
+                       ^^^^^^^^^^^^^^^^^^^^^
+tests/test_timing_gls.py:20: in _gls
+    assert callable(function), "the known-covariance timing GLS comparator is missing"
+E   AssertionError: the known-covariance timing GLS comparator is missing
+E   assert False
+E    +  where False = callable(None)
+__ test_persistent_errors_contribute_less_information_than_independent_errors __
+tests/test_timing_gls.py:81: in test_persistent_errors_contribute_less_information_than_independent_errors
+    independent = np.cumsum(_gls(airframe, fixes)["tdoa_gls_50"])
+                            ^^^^^^^^^^^^^^^^^^^^^
+tests/test_timing_gls.py:20: in _gls
+    assert callable(function), "the known-covariance timing GLS comparator is missing"
+E   AssertionError: the known-covariance timing GLS comparator is missing
+E   assert False
+E    +  where False = callable(None)
+__________________ test_identical_fixes_give_zero_score[0.0] ___________________
+tests/test_timing_gls.py:91: in test_identical_fixes_give_zero_score
+    scores = _gls(airframe, {50.0: airframe.copy()}, tau_s=tau)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_timing_gls.py:20: in _gls
+    assert callable(function), "the known-covariance timing GLS comparator is missing"
+E   AssertionError: the known-covariance timing GLS comparator is missing
+E   assert False
+E    +  where False = callable(None)
+__________________ test_identical_fixes_give_zero_score[5.0] ___________________
+tests/test_timing_gls.py:91: in test_identical_fixes_give_zero_score
+    scores = _gls(airframe, {50.0: airframe.copy()}, tau_s=tau)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_timing_gls.py:20: in _gls
+    assert callable(function), "the known-covariance timing GLS comparator is missing"
+E   AssertionError: the known-covariance timing GLS comparator is missing
+E   assert False
+E    +  where False = callable(None)
+_____ test_window_statistics_recover_prefix_gls_divided_by_number_of_bins ______
+tests/test_timing_gls.py:98: in test_window_statistics_recover_prefix_gls_divided_by_number_of_bins
+    scores = _gls(airframe, {50.0: module}, tau_s=5.0)["tdoa_gls_50"]
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_timing_gls.py:20: in _gls
+    assert callable(function), "the known-covariance timing GLS comparator is missing"
+E   AssertionError: the known-covariance timing GLS comparator is missing
+E   assert False
+E    +  where False = callable(None)
+______ test_positive_scalar_parameters_are_validated[0.0-airframe_r95_m] _______
+tests/test_timing_gls.py:108: in test_positive_scalar_parameters_are_validated
+    _gls(np.zeros((2, 2)), {50.0: np.ones((2, 2))}, **{parameter: value})
+tests/test_timing_gls.py:20: in _gls
+    assert callable(function), "the known-covariance timing GLS comparator is missing"
+E   AssertionError: the known-covariance timing GLS comparator is missing
+E   assert False
+E    +  where False = callable(None)
+__________ test_positive_scalar_parameters_are_validated[0.0-step_s] ___________
+tests/test_timing_gls.py:108: in test_positive_scalar_parameters_are_validated
+    _gls(np.zeros((2, 2)), {50.0: np.ones((2, 2))}, **{parameter: value})
+tests/test_timing_gls.py:20: in _gls
+    assert callable(function), "the known-covariance timing GLS comparator is missing"
+E   AssertionError: the known-covariance timing GLS comparator is missing
+E   assert False
+E    +  where False = callable(None)
+______ test_positive_scalar_parameters_are_validated[-1.0-airframe_r95_m] ______
+tests/test_timing_gls.py:108: in test_positive_scalar_parameters_are_validated
+    _gls(np.zeros((2, 2)), {50.0: np.ones((2, 2))}, **{parameter: value})
+tests/test_timing_gls.py:20: in _gls
+    assert callable(function), "the known-covariance timing GLS comparator is missing"
+E   AssertionError: the known-covariance timing GLS comparator is missing
+E   assert False
+E    +  where False = callable(None)
+__________ test_positive_scalar_parameters_are_validated[-1.0-step_s] __________
+tests/test_timing_gls.py:108: in test_positive_scalar_parameters_are_validated
+    _gls(np.zeros((2, 2)), {50.0: np.ones((2, 2))}, **{parameter: value})
+tests/test_timing_gls.py:20: in _gls
+    assert callable(function), "the known-covariance timing GLS comparator is missing"
+E   AssertionError: the known-covariance timing GLS comparator is missing
+E   assert False
+E    +  where False = callable(None)
+______ test_positive_scalar_parameters_are_validated[nan-airframe_r95_m] _______
+tests/test_timing_gls.py:108: in test_positive_scalar_parameters_are_validated
+    _gls(np.zeros((2, 2)), {50.0: np.ones((2, 2))}, **{parameter: value})
+tests/test_timing_gls.py:20: in _gls
+    assert callable(function), "the known-covariance timing GLS comparator is missing"
+E   AssertionError: the known-covariance timing GLS comparator is missing
+E   assert False
+E    +  where False = callable(None)
+__________ test_positive_scalar_parameters_are_validated[nan-step_s] ___________
+tests/test_timing_gls.py:108: in test_positive_scalar_parameters_are_validated
+    _gls(np.zeros((2, 2)), {50.0: np.ones((2, 2))}, **{parameter: value})
+tests/test_timing_gls.py:20: in _gls
+    assert callable(function), "the known-covariance timing GLS comparator is missing"
+E   AssertionError: the known-covariance timing GLS comparator is missing
+E   assert False
+E    +  where False = callable(None)
+______ test_positive_scalar_parameters_are_validated[inf-airframe_r95_m] _______
+tests/test_timing_gls.py:108: in test_positive_scalar_parameters_are_validated
+    _gls(np.zeros((2, 2)), {50.0: np.ones((2, 2))}, **{parameter: value})
+tests/test_timing_gls.py:20: in _gls
+    assert callable(function), "the known-covariance timing GLS comparator is missing"
+E   AssertionError: the known-covariance timing GLS comparator is missing
+E   assert False
+E    +  where False = callable(None)
+__________ test_positive_scalar_parameters_are_validated[inf-step_s] ___________
+tests/test_timing_gls.py:108: in test_positive_scalar_parameters_are_validated
+    _gls(np.zeros((2, 2)), {50.0: np.ones((2, 2))}, **{parameter: value})
+tests/test_timing_gls.py:20: in _gls
+    assert callable(function), "the known-covariance timing GLS comparator is missing"
+E   AssertionError: the known-covariance timing GLS comparator is missing
+E   assert False
+E    +  where False = callable(None)
+______ test_positive_scalar_parameters_are_validated[-inf-airframe_r95_m] ______
+tests/test_timing_gls.py:108: in test_positive_scalar_parameters_are_validated
+    _gls(np.zeros((2, 2)), {50.0: np.ones((2, 2))}, **{parameter: value})
+tests/test_timing_gls.py:20: in _gls
+    assert callable(function), "the known-covariance timing GLS comparator is missing"
+E   AssertionError: the known-covariance timing GLS comparator is missing
+E   assert False
+E    +  where False = callable(None)
+__________ test_positive_scalar_parameters_are_validated[-inf-step_s] __________
+tests/test_timing_gls.py:108: in test_positive_scalar_parameters_are_validated
+    _gls(np.zeros((2, 2)), {50.0: np.ones((2, 2))}, **{parameter: value})
+tests/test_timing_gls.py:20: in _gls
+    assert callable(function), "the known-covariance timing GLS comparator is missing"
+E   AssertionError: the known-covariance timing GLS comparator is missing
+E   assert False
+E    +  where False = callable(None)
+__________ test_correlation_time_must_be_finite_and_nonnegative[-1.0] __________
+tests/test_timing_gls.py:114: in test_correlation_time_must_be_finite_and_nonnegative
+    _gls(np.zeros((2, 2)), {50.0: np.ones((2, 2))}, tau_s=tau)
+tests/test_timing_gls.py:20: in _gls
+    assert callable(function), "the known-covariance timing GLS comparator is missing"
+E   AssertionError: the known-covariance timing GLS comparator is missing
+E   assert False
+E    +  where False = callable(None)
+__________ test_correlation_time_must_be_finite_and_nonnegative[nan] ___________
+tests/test_timing_gls.py:114: in test_correlation_time_must_be_finite_and_nonnegative
+    _gls(np.zeros((2, 2)), {50.0: np.ones((2, 2))}, tau_s=tau)
+tests/test_timing_gls.py:20: in _gls
+    assert callable(function), "the known-covariance timing GLS comparator is missing"
+E   AssertionError: the known-covariance timing GLS comparator is missing
+E   assert False
+E    +  where False = callable(None)
+__________ test_correlation_time_must_be_finite_and_nonnegative[inf] ___________
+tests/test_timing_gls.py:114: in test_correlation_time_must_be_finite_and_nonnegative
+    _gls(np.zeros((2, 2)), {50.0: np.ones((2, 2))}, tau_s=tau)
+tests/test_timing_gls.py:20: in _gls
+    assert callable(function), "the known-covariance timing GLS comparator is missing"
+E   AssertionError: the known-covariance timing GLS comparator is missing
+E   assert False
+E    +  where False = callable(None)
+__________ test_correlation_time_must_be_finite_and_nonnegative[-inf] __________
+tests/test_timing_gls.py:114: in test_correlation_time_must_be_finite_and_nonnegative
+    _gls(np.zeros((2, 2)), {50.0: np.ones((2, 2))}, tau_s=tau)
+tests/test_timing_gls.py:20: in _gls
+    assert callable(function), "the known-covariance timing GLS comparator is missing"
+E   AssertionError: the known-covariance timing GLS comparator is missing
+E   assert False
+E    +  where False = callable(None)
+_____________ test_module_radius_must_be_finite_and_positive[0.0] ______________
+tests/test_timing_gls.py:120: in test_module_radius_must_be_finite_and_positive
+    _gls(np.zeros((2, 2)), {radius: np.ones((2, 2))})
+tests/test_timing_gls.py:20: in _gls
+    assert callable(function), "the known-covariance timing GLS comparator is missing"
+E   AssertionError: the known-covariance timing GLS comparator is missing
+E   assert False
+E    +  where False = callable(None)
+_____________ test_module_radius_must_be_finite_and_positive[-1.0] _____________
+tests/test_timing_gls.py:120: in test_module_radius_must_be_finite_and_positive
+    _gls(np.zeros((2, 2)), {radius: np.ones((2, 2))})
+tests/test_timing_gls.py:20: in _gls
+    assert callable(function), "the known-covariance timing GLS comparator is missing"
+E   AssertionError: the known-covariance timing GLS comparator is missing
+E   assert False
+E    +  where False = callable(None)
+_____________ test_module_radius_must_be_finite_and_positive[nan] ______________
+tests/test_timing_gls.py:120: in test_module_radius_must_be_finite_and_positive
+    _gls(np.zeros((2, 2)), {radius: np.ones((2, 2))})
+tests/test_timing_gls.py:20: in _gls
+    assert callable(function), "the known-covariance timing GLS comparator is missing"
+E   AssertionError: the known-covariance timing GLS comparator is missing
+E   assert False
+E    +  where False = callable(None)
+_____________ test_module_radius_must_be_finite_and_positive[inf] ______________
+tests/test_timing_gls.py:120: in test_module_radius_must_be_finite_and_positive
+    _gls(np.zeros((2, 2)), {radius: np.ones((2, 2))})
+tests/test_timing_gls.py:20: in _gls
+    assert callable(function), "the known-covariance timing GLS comparator is missing"
+E   AssertionError: the known-covariance timing GLS comparator is missing
+E   assert False
+E    +  where False = callable(None)
+_____________ test_module_radius_must_be_finite_and_positive[-inf] _____________
+tests/test_timing_gls.py:120: in test_module_radius_must_be_finite_and_positive
+    _gls(np.zeros((2, 2)), {radius: np.ones((2, 2))})
+tests/test_timing_gls.py:20: in _gls
+    assert callable(function), "the known-covariance timing GLS comparator is missing"
+E   AssertionError: the known-covariance timing GLS comparator is missing
+E   assert False
+E    +  where False = callable(None)
+_________ test_airframe_arrays_must_be_nonempty_finite_xy_pairs[bad0] __________
+tests/test_timing_gls.py:126: in test_airframe_arrays_must_be_nonempty_finite_xy_pairs
+    _gls(bad, {50.0: np.ones((2, 2))})
+tests/test_timing_gls.py:20: in _gls
+    assert callable(function), "the known-covariance timing GLS comparator is missing"
+E   AssertionError: the known-covariance timing GLS comparator is missing
+E   assert False
+E    +  where False = callable(None)
+_________ test_airframe_arrays_must_be_nonempty_finite_xy_pairs[bad1] __________
+tests/test_timing_gls.py:126: in test_airframe_arrays_must_be_nonempty_finite_xy_pairs
+    _gls(bad, {50.0: np.ones((2, 2))})
+tests/test_timing_gls.py:20: in _gls
+    assert callable(function), "the known-covariance timing GLS comparator is missing"
+E   AssertionError: the known-covariance timing GLS comparator is missing
+E   assert False
+E    +  where False = callable(None)
+_________ test_airframe_arrays_must_be_nonempty_finite_xy_pairs[bad2] __________
+tests/test_timing_gls.py:126: in test_airframe_arrays_must_be_nonempty_finite_xy_pairs
+    _gls(bad, {50.0: np.ones((2, 2))})
+tests/test_timing_gls.py:20: in _gls
+    assert callable(function), "the known-covariance timing GLS comparator is missing"
+E   AssertionError: the known-covariance timing GLS comparator is missing
+E   assert False
+E    +  where False = callable(None)
+_________ test_airframe_arrays_must_be_nonempty_finite_xy_pairs[bad3] __________
+tests/test_timing_gls.py:126: in test_airframe_arrays_must_be_nonempty_finite_xy_pairs
+    _gls(bad, {50.0: np.ones((2, 2))})
+tests/test_timing_gls.py:20: in _gls
+    assert callable(function), "the known-covariance timing GLS comparator is missing"
+E   AssertionError: the known-covariance timing GLS comparator is missing
+E   assert False
+E    +  where False = callable(None)
+_________ test_airframe_arrays_must_be_nonempty_finite_xy_pairs[bad4] __________
+tests/test_timing_gls.py:126: in test_airframe_arrays_must_be_nonempty_finite_xy_pairs
+    _gls(bad, {50.0: np.ones((2, 2))})
+tests/test_timing_gls.py:20: in _gls
+    assert callable(function), "the known-covariance timing GLS comparator is missing"
+E   AssertionError: the known-covariance timing GLS comparator is missing
+E   assert False
+E    +  where False = callable(None)
+_________ test_module_arrays_must_match_finite_airframe_xy_pairs[bad0] _________
+tests/test_timing_gls.py:132: in test_module_arrays_must_match_finite_airframe_xy_pairs
+    _gls(np.zeros((2, 2)), {50.0: bad})
+tests/test_timing_gls.py:20: in _gls
+    assert callable(function), "the known-covariance timing GLS comparator is missing"
+E   AssertionError: the known-covariance timing GLS comparator is missing
+E   assert False
+E    +  where False = callable(None)
+_________ test_module_arrays_must_match_finite_airframe_xy_pairs[bad1] _________
+tests/test_timing_gls.py:132: in test_module_arrays_must_match_finite_airframe_xy_pairs
+    _gls(np.zeros((2, 2)), {50.0: bad})
+tests/test_timing_gls.py:20: in _gls
+    assert callable(function), "the known-covariance timing GLS comparator is missing"
+E   AssertionError: the known-covariance timing GLS comparator is missing
+E   assert False
+E    +  where False = callable(None)
+_________ test_module_arrays_must_match_finite_airframe_xy_pairs[bad2] _________
+tests/test_timing_gls.py:132: in test_module_arrays_must_match_finite_airframe_xy_pairs
+    _gls(np.zeros((2, 2)), {50.0: bad})
+tests/test_timing_gls.py:20: in _gls
+    assert callable(function), "the known-covariance timing GLS comparator is missing"
+E   AssertionError: the known-covariance timing GLS comparator is missing
+E   assert False
+E    +  where False = callable(None)
+_________ test_module_arrays_must_match_finite_airframe_xy_pairs[bad3] _________
+tests/test_timing_gls.py:132: in test_module_arrays_must_match_finite_airframe_xy_pairs
+    _gls(np.zeros((2, 2)), {50.0: bad})
+tests/test_timing_gls.py:20: in _gls
+    assert callable(function), "the known-covariance timing GLS comparator is missing"
+E   AssertionError: the known-covariance timing GLS comparator is missing
+E   assert False
+E    +  where False = callable(None)
+_________ test_module_arrays_must_match_finite_airframe_xy_pairs[bad4] _________
+tests/test_timing_gls.py:132: in test_module_arrays_must_match_finite_airframe_xy_pairs
+    _gls(np.zeros((2, 2)), {50.0: bad})
+tests/test_timing_gls.py:20: in _gls
+    assert callable(function), "the known-covariance timing GLS comparator is missing"
+E   AssertionError: the known-covariance timing GLS comparator is missing
+E   assert False
+E    +  where False = callable(None)
+_________ test_module_arrays_must_match_finite_airframe_xy_pairs[bad5] _________
+tests/test_timing_gls.py:132: in test_module_arrays_must_match_finite_airframe_xy_pairs
+    _gls(np.zeros((2, 2)), {50.0: bad})
+tests/test_timing_gls.py:20: in _gls
+    assert callable(function), "the known-covariance timing GLS comparator is missing"
+E   AssertionError: the known-covariance timing GLS comparator is missing
+E   assert False
+E    +  where False = callable(None)
+_______________ test_at_least_one_module_fix_series_is_required ________________
+tests/test_timing_gls.py:137: in test_at_least_one_module_fix_series_is_required
+    _gls(np.zeros((2, 2)), {})
+tests/test_timing_gls.py:20: in _gls
+    assert callable(function), "the known-covariance timing GLS comparator is missing"
+E   AssertionError: the known-covariance timing GLS comparator is missing
+E   assert False
+E    +  where False = callable(None)
+_____ test_opt_in_defaults_off_and_preserves_legacy_detector_registration ______
+tests/test_timing_gls.py:141: in test_opt_in_defaults_off_and_preserves_legacy_detector_registration
+    cfg = _config()
+          ^^^^^^^^^
+tests/test_timing_gls.py:25: in _config
+    assert hasattr(SimConfig(), "timing_gls_enabled"), "the opt-in GLS configuration is missing"
+E   AssertionError: the opt-in GLS configuration is missing
+E   assert False
+E    +  where False = hasattr(SimConfig(extent_m=800.0, grid_res_m=2.0, n_receivers=8, receiver_height_m=25.0, receiver_layout='random', shadow_deco...ce='claim', hyb_track_r95_m=10.0, hyb_tdoa_tau_s=0.0, map_nll_whiten=False, hyb_soft_anchor=False, track_vmax_mps=20.0), 'timing_gls_enabled')
+E    +    where SimConfig(extent_m=800.0, grid_res_m=2.0, n_receivers=8, receiver_height_m=25.0, receiver_layout='random', shadow_deco...ce='claim', hyb_track_r95_m=10.0, hyb_tdoa_tau_s=0.0, map_nll_whiten=False, hyb_soft_anchor=False, track_vmax_mps=20.0) = SimConfig()
+____________ test_gls_registration_requires_hybrid_and_trained_maps ____________
+tests/test_timing_gls.py:151: in test_gls_registration_requires_hybrid_and_trained_maps
+    cfg = _config(timing_gls_enabled=True)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_timing_gls.py:25: in _config
+    assert hasattr(SimConfig(), "timing_gls_enabled"), "the opt-in GLS configuration is missing"
+E   AssertionError: the opt-in GLS configuration is missing
+E   assert False
+E    +  where False = hasattr(SimConfig(extent_m=800.0, grid_res_m=2.0, n_receivers=8, receiver_height_m=25.0, receiver_layout='random', shadow_deco...ce='claim', hyb_track_r95_m=10.0, hyb_tdoa_tau_s=0.0, map_nll_whiten=False, hyb_soft_anchor=False, track_vmax_mps=20.0), 'timing_gls_enabled')
+E    +    where SimConfig(extent_m=800.0, grid_res_m=2.0, n_receivers=8, receiver_height_m=25.0, receiver_layout='random', shadow_deco...ce='claim', hyb_track_r95_m=10.0, hyb_tdoa_tau_s=0.0, map_nll_whiten=False, hyb_soft_anchor=False, track_vmax_mps=20.0) = SimConfig()
+_ test_real_simulator_legacy_scores_are_bit_identical_when_gls_is_enabled[0.0] _
+tests/test_timing_gls.py:163: in test_real_simulator_legacy_scores_are_bit_identical_when_gls_is_enabled
+    cfg = _config(
+tests/test_timing_gls.py:25: in _config
+    assert hasattr(SimConfig(), "timing_gls_enabled"), "the opt-in GLS configuration is missing"
+E   AssertionError: the opt-in GLS configuration is missing
+E   assert False
+E    +  where False = hasattr(SimConfig(extent_m=800.0, grid_res_m=2.0, n_receivers=8, receiver_height_m=25.0, receiver_layout='random', shadow_deco...ce='claim', hyb_track_r95_m=10.0, hyb_tdoa_tau_s=0.0, map_nll_whiten=False, hyb_soft_anchor=False, track_vmax_mps=20.0), 'timing_gls_enabled')
+E    +    where SimConfig(extent_m=800.0, grid_res_m=2.0, n_receivers=8, receiver_height_m=25.0, receiver_layout='random', shadow_deco...ce='claim', hyb_track_r95_m=10.0, hyb_tdoa_tau_s=0.0, map_nll_whiten=False, hyb_soft_anchor=False, track_vmax_mps=20.0) = SimConfig()
+_ test_real_simulator_legacy_scores_are_bit_identical_when_gls_is_enabled[5.0] _
+tests/test_timing_gls.py:163: in test_real_simulator_legacy_scores_are_bit_identical_when_gls_is_enabled
+    cfg = _config(
+tests/test_timing_gls.py:25: in _config
+    assert hasattr(SimConfig(), "timing_gls_enabled"), "the opt-in GLS configuration is missing"
+E   AssertionError: the opt-in GLS configuration is missing
+E   assert False
+E    +  where False = hasattr(SimConfig(extent_m=800.0, grid_res_m=2.0, n_receivers=8, receiver_height_m=25.0, receiver_layout='random', shadow_deco...ce='claim', hyb_track_r95_m=10.0, hyb_tdoa_tau_s=0.0, map_nll_whiten=False, hyb_soft_anchor=False, track_vmax_mps=20.0), 'timing_gls_enabled')
+E    +    where SimConfig(extent_m=800.0, grid_res_m=2.0, n_receivers=8, receiver_height_m=25.0, receiver_layout='random', shadow_deco...ce='claim', hyb_track_r95_m=10.0, hyb_tdoa_tau_s=0.0, map_nll_whiten=False, hyb_soft_anchor=False, track_vmax_mps=20.0) = SimConfig()
+=========================== short test summary info ============================
+FAILED tests/test_timing_gls.py::test_every_prefix_agrees_with_dense_covariance_gls[0.0]
+FAILED tests/test_timing_gls.py::test_every_prefix_agrees_with_dense_covariance_gls[5.0]
+FAILED tests/test_timing_gls.py::test_score_is_invariant_to_shared_rotation_and_translation[0.0]
+FAILED tests/test_timing_gls.py::test_score_is_invariant_to_shared_rotation_and_translation[5.0]
+FAILED tests/test_timing_gls.py::test_independent_samples_accumulate_information_linearly
+FAILED tests/test_timing_gls.py::test_persistent_errors_contribute_less_information_than_independent_errors
+FAILED tests/test_timing_gls.py::test_identical_fixes_give_zero_score[0.0] - ...
+FAILED tests/test_timing_gls.py::test_identical_fixes_give_zero_score[5.0] - ...
+FAILED tests/test_timing_gls.py::test_window_statistics_recover_prefix_gls_divided_by_number_of_bins
+FAILED tests/test_timing_gls.py::test_positive_scalar_parameters_are_validated[0.0-airframe_r95_m]
+FAILED tests/test_timing_gls.py::test_positive_scalar_parameters_are_validated[0.0-step_s]
+FAILED tests/test_timing_gls.py::test_positive_scalar_parameters_are_validated[-1.0-airframe_r95_m]
+FAILED tests/test_timing_gls.py::test_positive_scalar_parameters_are_validated[-1.0-step_s]
+FAILED tests/test_timing_gls.py::test_positive_scalar_parameters_are_validated[nan-airframe_r95_m]
+FAILED tests/test_timing_gls.py::test_positive_scalar_parameters_are_validated[nan-step_s]
+FAILED tests/test_timing_gls.py::test_positive_scalar_parameters_are_validated[inf-airframe_r95_m]
+FAILED tests/test_timing_gls.py::test_positive_scalar_parameters_are_validated[inf-step_s]
+FAILED tests/test_timing_gls.py::test_positive_scalar_parameters_are_validated[-inf-airframe_r95_m]
+FAILED tests/test_timing_gls.py::test_positive_scalar_parameters_are_validated[-inf-step_s]
+FAILED tests/test_timing_gls.py::test_correlation_time_must_be_finite_and_nonnegative[-1.0]
+FAILED tests/test_timing_gls.py::test_correlation_time_must_be_finite_and_nonnegative[nan]
+FAILED tests/test_timing_gls.py::test_correlation_time_must_be_finite_and_nonnegative[inf]
+FAILED tests/test_timing_gls.py::test_correlation_time_must_be_finite_and_nonnegative[-inf]
+FAILED tests/test_timing_gls.py::test_module_radius_must_be_finite_and_positive[0.0]
+FAILED tests/test_timing_gls.py::test_module_radius_must_be_finite_and_positive[-1.0]
+FAILED tests/test_timing_gls.py::test_module_radius_must_be_finite_and_positive[nan]
+FAILED tests/test_timing_gls.py::test_module_radius_must_be_finite_and_positive[inf]
+FAILED tests/test_timing_gls.py::test_module_radius_must_be_finite_and_positive[-inf]
+FAILED tests/test_timing_gls.py::test_airframe_arrays_must_be_nonempty_finite_xy_pairs[bad0]
+FAILED tests/test_timing_gls.py::test_airframe_arrays_must_be_nonempty_finite_xy_pairs[bad1]
+FAILED tests/test_timing_gls.py::test_airframe_arrays_must_be_nonempty_finite_xy_pairs[bad2]
+FAILED tests/test_timing_gls.py::test_airframe_arrays_must_be_nonempty_finite_xy_pairs[bad3]
+FAILED tests/test_timing_gls.py::test_airframe_arrays_must_be_nonempty_finite_xy_pairs[bad4]
+FAILED tests/test_timing_gls.py::test_module_arrays_must_match_finite_airframe_xy_pairs[bad0]
+FAILED tests/test_timing_gls.py::test_module_arrays_must_match_finite_airframe_xy_pairs[bad1]
+FAILED tests/test_timing_gls.py::test_module_arrays_must_match_finite_airframe_xy_pairs[bad2]
+FAILED tests/test_timing_gls.py::test_module_arrays_must_match_finite_airframe_xy_pairs[bad3]
+FAILED tests/test_timing_gls.py::test_module_arrays_must_match_finite_airframe_xy_pairs[bad4]
+FAILED tests/test_timing_gls.py::test_module_arrays_must_match_finite_airframe_xy_pairs[bad5]
+FAILED tests/test_timing_gls.py::test_at_least_one_module_fix_series_is_required
+FAILED tests/test_timing_gls.py::test_opt_in_defaults_off_and_preserves_legacy_detector_registration
+FAILED tests/test_timing_gls.py::test_gls_registration_requires_hybrid_and_trained_maps
+FAILED tests/test_timing_gls.py::test_real_simulator_legacy_scores_are_bit_identical_when_gls_is_enabled[0.0]
+FAILED tests/test_timing_gls.py::test_real_simulator_legacy_scores_are_bit_identical_when_gls_is_enabled[5.0]
+44 failed in 2.18s

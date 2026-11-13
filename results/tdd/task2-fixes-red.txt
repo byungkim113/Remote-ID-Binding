@@ -1,0 +1,63 @@
+.....FFFFFFF..                                                           [100%]
+=================================== FAILURES ===================================
+________ test_archive_reuse_requires_exact_array_representation[dtype] _________
+tests/test_frozen_io.py:92: in test_archive_reuse_requires_exact_array_representation
+    with pytest.raises(ValueError, match="different"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ValueError
+_____ test_archive_reuse_requires_exact_array_representation[signed-zero] ______
+tests/test_frozen_io.py:92: in test_archive_reuse_requires_exact_array_representation
+    with pytest.raises(ValueError, match="different"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ValueError
+_____ test_archive_reuse_requires_exact_array_representation[nan-payload] ______
+tests/test_frozen_io.py:92: in test_archive_reuse_requires_exact_array_representation
+    with pytest.raises(ValueError, match="different"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ValueError
+____________ test_manifest_stage_failure_never_publishes_final_path ____________
+tests/test_frozen_io.py:108: in test_manifest_stage_failure_never_publishes_final_path
+    assert not path.exists(), "an incomplete manifest must not be published"
+E   AssertionError: an incomplete manifest must not be published
+E   assert not True
+E    +  where True = exists()
+E    +    where exists = PosixPath('/Volumes/PortableSSD/rid-binding-validation-20261106/results/task2-fixes-test-tmp/test_manifest_stage_failure_ne0/manifest.json').exists
+_______ test_archive_interrupted_before_final_publication_is_recoverable _______
+tests/test_frozen_io.py:129: in test_archive_interrupted_before_final_publication_is_recoverable
+    assert receipt.exists(), "the checksum receipt must precede archive publication"
+E   AssertionError: the checksum receipt must precede archive publication
+E   assert False
+E    +  where False = exists()
+E    +    where exists = PosixPath('/Volumes/PortableSSD/rid-binding-validation-20261106/results/task2-fixes-test-tmp/test_archive_interrupted_befor0/scores.sha256.json').exists
+___________ test_archive_interrupted_after_publication_can_be_reused ___________
+tests/test_frozen_io.py:156: in test_archive_interrupted_after_publication_can_be_reused
+    io.write_archive(path, arrays, metadata)
+src/ridbind/experiments/frozen_io.py:87: in write_archive
+    saved, saved_meta = read_archive(path)
+                        ^^^^^^^^^^^^^^^^^^
+src/ridbind/experiments/frozen_io.py:67: in read_archive
+    receipt = json.loads(path.with_suffix(".sha256.json").read_text())
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/homebrew/Cellar/python@3.12/3.12.14/Frameworks/Python.framework/Versions/3.12/lib/python3.12/pathlib.py:1027: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/homebrew/Cellar/python@3.12/3.12.14/Frameworks/Python.framework/Versions/3.12/lib/python3.12/pathlib.py:1013: in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   FileNotFoundError: [Errno 2] No such file or directory: '/Volumes/PortableSSD/rid-binding-validation-20261106/results/task2-fixes-test-tmp/test_archive_interrupted_after0/scores.sha256.json'
+____ test_concurrent_different_archive_writers_cannot_overwrite_each_other _____
+tests/test_frozen_io.py:197: in test_concurrent_different_archive_writers_cannot_overwrite_each_other
+    assert results == ["written", "rejected"]
+E   AssertionError: assert ['written', 'written'] == ['written', 'rejected']
+E     
+E     At index 1 diff: 'written' != 'rejected'
+E     Use -v to get more diff
+=========================== short test summary info ============================
+FAILED tests/test_frozen_io.py::test_archive_reuse_requires_exact_array_representation[dtype]
+FAILED tests/test_frozen_io.py::test_archive_reuse_requires_exact_array_representation[signed-zero]
+FAILED tests/test_frozen_io.py::test_archive_reuse_requires_exact_array_representation[nan-payload]
+FAILED tests/test_frozen_io.py::test_manifest_stage_failure_never_publishes_final_path
+FAILED tests/test_frozen_io.py::test_archive_interrupted_before_final_publication_is_recoverable
+FAILED tests/test_frozen_io.py::test_archive_interrupted_after_publication_can_be_reused
+FAILED tests/test_frozen_io.py::test_concurrent_different_archive_writers_cannot_overwrite_each_other
+7 failed, 7 passed in 1.38s

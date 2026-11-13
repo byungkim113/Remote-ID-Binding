@@ -1,0 +1,12 @@
+{
+  "completed_conditions": 2,
+  "finished_utc": "2026-11-09T21:43:51.756110+00:00",
+  "manifest": "67d6af654a95848e9249c5892e4af3ee4f168a14932b908a73d0826ef60bb924",
+  "pid": 93753,
+  "planned_conditions": 2,
+  "reanalysis_identical": true,
+  "started_utc": "2026-11-09T21:43:49.418048+00:00",
+  "state": "complete",
+  "summary_sha256": "ef9d142b0d6fba0bcfeab271b67b87784564de9bf4d68a07dbc8108a86e2b09c",
+  "workers": 2
+}

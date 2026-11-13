@@ -109,9 +109,9 @@ assert (tmp_path/'summary.json').read_bytes() == before
 - [x] Test table generation on finite, infinite and failed-calibration examples. Reports must say smoke when applicable and preserve failure/inconclusive outcomes. Plot intervals as pointwise; show fused, legacy timing and GLS curves separately.
 - [x] Run red; implement JSON-to-Markdown/CSV and standalone PDF/PNG figures using archived summaries. Include run manifest hash and exact reproduce commands. Run green.
 - [x] Benchmark full-resolution two-environment/two-flight setup without looking at scientific comparisons; record time and estimated production cost. Freeze the production config and code before launch. Production counts/conditions are in the design and must not be reduced based on observed effects.
-- [ ] Execute `python -m ridbind.experiments.validation_job configs/frozen_validation.yaml --out results/frozen-production --workers 4`, with thread counts 1, caches and logs on SSD. Monitor progress, preserve checkpoints, and resume the same frozen protocol after operational interruptions only.
-- [ ] Reanalyze exclusively from archived scores; render report and plots. Record complete counts and archive integrity. Distinguish completed production conditions from any outstanding jobs.
-- [ ] Review implementation against the design, then review code quality. Run final tests after justified fixes. Record TDD evidence, code version, original/paper inputs and remaining scientific limits. Do not silently replace the manuscript's historical figure with results from a different protocol.
+- [x] Execute `python -m ridbind.experiments.validation_job configs/frozen_validation.yaml --out results/frozen-production --workers 4`, with thread counts 1, caches and logs on SSD. Monitor progress, preserve checkpoints, and resume the same frozen protocol after operational interruptions only.
+- [x] Reanalyze exclusively from archived scores; render report and plots. Record complete counts and archive integrity. Distinguish completed production conditions from any outstanding jobs.
+- [x] Review implementation against the design, then review code quality. Run final tests after justified fixes. Record TDD evidence, code version, original/paper inputs and remaining scientific limits. Do not silently replace the manuscript's historical figure with results from a different protocol.
 
 ## Completion criteria
 
@@ -122,3 +122,11 @@ All code tests pass; the new score agrees with dense GLS; existing scores are un
 Implementation and review are complete: 171 tests pass. The real smoke experiment and archived reanalysis produce identical summary bytes; plots were rendered and inspected. A full-resolution benchmark (14 scored flights across 4 environment builds, 2 workers) took 11.8 s inside the runner. Production is 90,900 scored flights plus site-specific map training across 9 conditions, expected to take several hours with 4 workers. The automated job performs exact reanalysis, report generation and completion/failure recording. Its current state is `results/frozen-production/status.json`; production and scientific conclusions remain pending until that state is `complete`.
 
 Additional TDD/review fixes: atomic locked archive publication and exact dtype/byte preservation; reject missing calibration prerequisites after evaluation; validate the reference base condition; preserve censored radius replicates and mark unidentified paired intervals explicitly; nondegenerate cluster/recalibration tests; automatic job completion/failure tests. All red/green logs are under `results/tdd/`. No scientific outcomes were used to select the production protocol.
+
+## Completion record (2026-11-12)
+
+The job completed all nine conditions at 04:50:28 UTC. Its saved-data reanalysis reproduced the summary exactly (SHA-256 `e21e35233ff14fe7d591b4215c925398b0ccde357e68a533eccfa1c9dc29fd04`). A separate completion audit verified all 81 score archives, 90,900 scored flights, disjoint calibration/evaluation environment IDs, the frozen source hashes, and the report, CSV, nine PDF figures and nine PNG figures. The manifest remains `7da8c7134b19d2c2580ddb688ce75261ade222081368cc243bcbf3ed6b80d671`, from source commit `cc0247fbbccbbd991e8de971fecea89fd020514f`. No scientific source or configuration changed during closeout.
+
+The production persistent-error and altitude figures were inspected. The automatic plots are review artifacts; manuscript formatting still needs attention, including the unused negative extent and crowded near-zero ticks on the separation axes. The manuscript's historical figure has not been replaced.
+
+Results, reversals and statistical limits are recorded in `docs/results/frozen-validation-2026-11-06.md` and `results/frozen-production/report.md`. This completes the TDD evaluation plan. Updating the manuscript to use the new protocol and results remains separate work.

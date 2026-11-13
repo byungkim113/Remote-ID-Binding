@@ -1,0 +1,114 @@
+FFFFF                                                                    [100%]
+=================================== FAILURES ===================================
+____________ test_manifest_is_repeatable_and_rejects_protocol_drift ____________
+
+tmp_path = PosixPath('/Volumes/PortableSSD/rid-binding-validation-20261106/results/io-test-tmp/test_manifest_is_repeatable_an0')
+
+    def test_manifest_is_repeatable_and_rejects_protocol_drift(tmp_path):
+>       io = api()
+             ^^^^^
+
+tests/test_frozen_io.py:16: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def api():
+        name = "ridbind.experiments.frozen_io"
+>       assert importlib.util.find_spec(name) is not None, "frozen archive API is missing"
+E       AssertionError: frozen archive API is missing
+E       assert None is not None
+E        +  where None = <function find_spec at 0x104ec8b80>('ridbind.experiments.frozen_io')
+E        +    where <function find_spec at 0x104ec8b80> = <module 'importlib.util' (frozen)>.find_spec
+E        +      where <module 'importlib.util' (frozen)> = importlib.util
+
+tests/test_frozen_io.py:11: AssertionError
+_______________ test_manifest_rejects_altered_source_fingerprint _______________
+
+tmp_path = PosixPath('/Volumes/PortableSSD/rid-binding-validation-20261106/results/io-test-tmp/test_manifest_rejects_altered_0')
+
+    def test_manifest_rejects_altered_source_fingerprint(tmp_path):
+>       io = api()
+             ^^^^^
+
+tests/test_frozen_io.py:28: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def api():
+        name = "ridbind.experiments.frozen_io"
+>       assert importlib.util.find_spec(name) is not None, "frozen archive API is missing"
+E       AssertionError: frozen archive API is missing
+E       assert None is not None
+E        +  where None = <function find_spec at 0x104ec8b80>('ridbind.experiments.frozen_io')
+E        +    where <function find_spec at 0x104ec8b80> = <module 'importlib.util' (frozen)>.find_spec
+E        +      where <module 'importlib.util' (frozen)> = importlib.util
+
+tests/test_frozen_io.py:11: AssertionError
+__________________ test_archive_round_trip_and_matching_reuse __________________
+
+tmp_path = PosixPath('/Volumes/PortableSSD/rid-binding-validation-20261106/results/io-test-tmp/test_archive_round_trip_and_ma0')
+
+    def test_archive_round_trip_and_matching_reuse(tmp_path):
+>       io = api()
+             ^^^^^
+
+tests/test_frozen_io.py:39: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def api():
+        name = "ridbind.experiments.frozen_io"
+>       assert importlib.util.find_spec(name) is not None, "frozen archive API is missing"
+E       AssertionError: frozen archive API is missing
+E       assert None is not None
+E        +  where None = <function find_spec at 0x104ec8b80>('ridbind.experiments.frozen_io')
+E        +    where <function find_spec at 0x104ec8b80> = <module 'importlib.util' (frozen)>.find_spec
+E        +      where <module 'importlib.util' (frozen)> = importlib.util
+
+tests/test_frozen_io.py:11: AssertionError
+_______________________ test_archive_detects_corruption ________________________
+
+tmp_path = PosixPath('/Volumes/PortableSSD/rid-binding-validation-20261106/results/io-test-tmp/test_archive_detects_corruptio0')
+
+    def test_archive_detects_corruption(tmp_path):
+>       io = api()
+             ^^^^^
+
+tests/test_frozen_io.py:56: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def api():
+        name = "ridbind.experiments.frozen_io"
+>       assert importlib.util.find_spec(name) is not None, "frozen archive API is missing"
+E       AssertionError: frozen archive API is missing
+E       assert None is not None
+E        +  where None = <function find_spec at 0x104ec8b80>('ridbind.experiments.frozen_io')
+E        +    where <function find_spec at 0x104ec8b80> = <module 'importlib.util' (frozen)>.find_spec
+E        +      where <module 'importlib.util' (frozen)> = importlib.util
+
+tests/test_frozen_io.py:11: AssertionError
+____________ test_archive_rejects_object_arrays_and_nonfinite_json _____________
+
+tmp_path = PosixPath('/Volumes/PortableSSD/rid-binding-validation-20261106/results/io-test-tmp/test_archive_rejects_object_ar0')
+
+    def test_archive_rejects_object_arrays_and_nonfinite_json(tmp_path):
+>       io = api()
+             ^^^^^
+
+tests/test_frozen_io.py:65: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def api():
+        name = "ridbind.experiments.frozen_io"
+>       assert importlib.util.find_spec(name) is not None, "frozen archive API is missing"
+E       AssertionError: frozen archive API is missing
+E       assert None is not None
+E        +  where None = <function find_spec at 0x104ec8b80>('ridbind.experiments.frozen_io')
+E        +    where <function find_spec at 0x104ec8b80> = <module 'importlib.util' (frozen)>.find_spec
+E        +      where <module 'importlib.util' (frozen)> = importlib.util
+
+tests/test_frozen_io.py:11: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_frozen_io.py::test_manifest_is_repeatable_and_rejects_protocol_drift
+FAILED tests/test_frozen_io.py::test_manifest_rejects_altered_source_fingerprint
+FAILED tests/test_frozen_io.py::test_archive_round_trip_and_matching_reuse - ...
+FAILED tests/test_frozen_io.py::test_archive_detects_corruption - AssertionEr...
+FAILED tests/test_frozen_io.py::test_archive_rejects_object_arrays_and_nonfinite_json
+5 failed in 0.75s

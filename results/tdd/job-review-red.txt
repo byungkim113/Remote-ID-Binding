@@ -1,0 +1,59 @@
+..FF                                                                     [100%]
+=================================== FAILURES ===================================
+____________ test_report_failure_retains_completed_simulation_count ____________
+
+tmp_path = PosixPath('/Volumes/PortableSSD/rid-binding-validation-20261106/results/job-review-test-tmp/test_report_failure_retains_co0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10c711100>
+
+    def test_report_failure_retains_completed_simulation_count(tmp_path, monkeypatch):
+        job = api()
+        spec = small_protocol()
+        spec["conditions"] = spec["conditions"][:1]
+        def fail_report(out):
+            raise OSError("injected report write failure")
+        monkeypatch.setattr(job, "write_report", fail_report)
+        with pytest.raises(OSError, match="report"):
+            job.execute_job(spec, tmp_path)
+        status = json.loads((tmp_path / "status.json").read_text())
+        assert status["state"] == "failed"
+>       assert status["completed_conditions"] == 1
+E       assert 0 == 1
+
+tests/test_validation_job.py:48: AssertionError
+----------------------------- Captured stdout call -----------------------------
+independent: calibrating 20 flights in 2 environments
+independent: evaluating 36 held-out flights
+independent: archived and analyzed (0.2 s)
+independent: archived and analyzed (0.0 s)
+____ test_failed_resume_reports_only_conditions_revalidated_before_failure _____
+
+tmp_path = PosixPath('/Volumes/PortableSSD/rid-binding-validation-20261106/results/job-review-test-tmp/test_failed_resume_reports_onl0')
+
+    def test_failed_resume_reports_only_conditions_revalidated_before_failure(tmp_path):
+        job = api()
+        spec = small_protocol()
+        job.execute_job(spec, tmp_path)
+        (tmp_path / "persistent" / "calibration.npz").write_bytes(b"injected corruption")
+        with pytest.raises(ValueError, match="checksum"):
+            job.execute_job(spec, tmp_path)
+        status = json.loads((tmp_path / "status.json").read_text())
+        assert status["state"] == "failed"
+>       assert status["completed_conditions"] == 1
+E       assert 0 == 1
+
+tests/test_validation_job.py:60: AssertionError
+----------------------------- Captured stdout call -----------------------------
+independent: calibrating 20 flights in 2 environments
+independent: evaluating 36 held-out flights
+independent: archived and analyzed (0.2 s)
+persistent: calibrating 20 flights in 2 environments
+persistent: evaluating 36 held-out flights
+persistent: archived and analyzed (0.2 s)
+independent: archived and analyzed (0.0 s)
+persistent: archived and analyzed (0.0 s)
+Complete: /Volumes/PortableSSD/rid-binding-validation-20261106/results/job-review-test-tmp/test_failed_resume_reports_onl0/report.md
+independent: archived and analyzed (0.0 s)
+=========================== short test summary info ============================
+FAILED tests/test_validation_job.py::test_report_failure_retains_completed_simulation_count
+FAILED tests/test_validation_job.py::test_failed_resume_reports_only_conditions_revalidated_before_failure
+2 failed, 2 passed in 2.68s

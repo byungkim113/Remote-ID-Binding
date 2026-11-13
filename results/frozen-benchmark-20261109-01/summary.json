@@ -1,0 +1,1160 @@
+{
+  "conditions": [
+    {
+      "name": "independent",
+      "overrides": {},
+      "own_calibration": {
+        "bootstrap_seed": 2026110909,
+        "comparisons": [
+          {
+            "baseline": "tdoa_gls_15",
+            "both_false_alarm_bounds_at_most_002": false,
+            "fused": "fused_15",
+            "fused_advantage_supported": false,
+            "identified_bootstrap_fraction": 1.0,
+            "radius_difference_ci_m": [
+              -0.6666666666666643,
+              0.0
+            ],
+            "radius_difference_m": -0.6666666666666643,
+            "window_s": 10.0
+          },
+          {
+            "baseline": "tdoa_gls_15",
+            "both_false_alarm_bounds_at_most_002": false,
+            "fused": "fused_15",
+            "fused_advantage_supported": false,
+            "identified_bootstrap_fraction": 1.0,
+            "radius_difference_ci_m": [
+              -5.999999999999998,
+              0.0
+            ],
+            "radius_difference_m": -0.6666666666666643,
+            "window_s": 30.0
+          },
+          {
+            "baseline": "tdoa_gls_15",
+            "both_false_alarm_bounds_at_most_002": false,
+            "fused": "fused_15",
+            "fused_advantage_supported": false,
+            "identified_bootstrap_fraction": 1.0,
+            "radius_difference_ci_m": [
+              -18.0,
+              0.0
+            ],
+            "radius_difference_m": -0.6666666666666643,
+            "window_s": 60.0
+          },
+          {
+            "baseline": "tdoa_gls_50",
+            "both_false_alarm_bounds_at_most_002": false,
+            "fused": "fused_50",
+            "fused_advantage_supported": false,
+            "identified_bootstrap_fraction": 1.0,
+            "radius_difference_ci_m": [
+              0.0,
+              0.6666666666666643
+            ],
+            "radius_difference_m": 0.0,
+            "window_s": 10.0
+          },
+          {
+            "baseline": "tdoa_gls_50",
+            "both_false_alarm_bounds_at_most_002": false,
+            "fused": "fused_50",
+            "fused_advantage_supported": false,
+            "identified_bootstrap_fraction": 1.0,
+            "radius_difference_ci_m": [
+              2.0,
+              5.999999999999998
+            ],
+            "radius_difference_m": 2.0,
+            "window_s": 30.0
+          },
+          {
+            "baseline": "tdoa_gls_50",
+            "both_false_alarm_bounds_at_most_002": false,
+            "fused": "fused_50",
+            "fused_advantage_supported": false,
+            "identified_bootstrap_fraction": 1.0,
+            "radius_difference_ci_m": [
+              0.6666666666666643,
+              5.999999999999998
+            ],
+            "radius_difference_m": 0.6666666666666643,
+            "window_s": 60.0
+          },
+          {
+            "baseline": "tdoa_gls_150",
+            "both_false_alarm_bounds_at_most_002": false,
+            "fused": "fused_150",
+            "fused_advantage_supported": false,
+            "identified_bootstrap_fraction": 1.0,
+            "radius_difference_ci_m": [
+              -42.6286626604159,
+              0.0
+            ],
+            "radius_difference_m": -42.6286626604159,
+            "window_s": 10.0
+          },
+          {
+            "baseline": "tdoa_gls_150",
+            "both_false_alarm_bounds_at_most_002": false,
+            "fused": "fused_150",
+            "fused_advantage_supported": false,
+            "identified_bootstrap_fraction": 1.0,
+            "radius_difference_ci_m": [
+              -51.6440450636899,
+              -42.6286626604159
+            ],
+            "radius_difference_m": -42.6286626604159,
+            "window_s": 30.0
+          },
+          {
+            "baseline": "tdoa_gls_150",
+            "both_false_alarm_bounds_at_most_002": false,
+            "fused": "fused_150",
+            "fused_advantage_supported": false,
+            "identified_bootstrap_fraction": 1.0,
+            "radius_difference_ci_m": [
+              -51.6440450636899,
+              2.0
+            ],
+            "radius_difference_m": -42.6286626604159,
+            "window_s": 60.0
+          }
+        ],
+        "detectors": {
+          "fused_15": {
+            "windows": [
+              {
+                "bootstrap_target_reached_fraction": 1.0,
+                "false_alarm_control": false,
+                "n": [
+                  4,
+                  2,
+                  2,
+                  2
+                ],
+                "pd": [
+                  0.25,
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "pd_ci_hi": [
+                  0.8058795503167565,
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "pd_ci_lo": [
+                  0.0,
+                  0.15811388300841903,
+                  0.15811388300841903,
+                  0.15811388300841903
+                ],
+                "radius_ci_m": [
+                  17.333333333333336,
+                  18.0
+                ],
+                "radius_m": 17.333333333333336,
+                "radius_status": "finite",
+                "threshold": 1.1819132667290517,
+                "window_s": 10.0
+              },
+              {
+                "bootstrap_target_reached_fraction": 1.0,
+                "false_alarm_control": false,
+                "n": [
+                  4,
+                  2,
+                  2,
+                  2
+                ],
+                "pd": [
+                  0.25,
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "pd_ci_hi": [
+                  0.8058795503167565,
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "pd_ci_lo": [
+                  0.0,
+                  0.15811388300841903,
+                  0.15811388300841903,
+                  0.15811388300841903
+                ],
+                "radius_ci_m": [
+                  12.000000000000002,
+                  18.0
+                ],
+                "radius_m": 17.333333333333336,
+                "radius_status": "finite",
+                "threshold": 1.283063661130412,
+                "window_s": 30.0
+              },
+              {
+                "bootstrap_target_reached_fraction": 1.0,
+                "false_alarm_control": false,
+                "n": [
+                  4,
+                  2,
+                  2,
+                  2
+                ],
+                "pd": [
+                  0.25,
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "pd_ci_hi": [
+                  1.0,
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "pd_ci_lo": [
+                  0.0,
+                  0.15811388300841903,
+                  0.15811388300841903,
+                  0.15811388300841903
+                ],
+                "radius_ci_m": [
+                  0.0,
+                  18.0
+                ],
+                "radius_m": 17.333333333333336,
+                "radius_status": "finite",
+                "threshold": 1.2068787622299453,
+                "window_s": 60.0
+              }
+            ]
+          },
+          "fused_150": {
+            "windows": [
+              {
+                "bootstrap_target_reached_fraction": 1.0,
+                "false_alarm_control": false,
+                "n": [
+                  4,
+                  2,
+                  2,
+                  2
+                ],
+                "pd": [
+                  0.0,
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "pd_ci_hi": [
+                  0.6023646356164746,
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "pd_ci_lo": [
+                  0.0,
+                  0.15811388300841903,
+                  0.15811388300841903,
+                  0.15811388300841903
+                ],
+                "radius_ci_m": [
+                  18.0,
+                  18.0
+                ],
+                "radius_m": 18.0,
+                "radius_status": "finite",
+                "threshold": 1.7969409704677504,
+                "window_s": 10.0
+              },
+              {
+                "bootstrap_target_reached_fraction": 1.0,
+                "false_alarm_control": false,
+                "n": [
+                  4,
+                  2,
+                  2,
+                  2
+                ],
+                "pd": [
+                  0.0,
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "pd_ci_hi": [
+                  0.6023646356164746,
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "pd_ci_lo": [
+                  0.0,
+                  0.15811388300841903,
+                  0.15811388300841903,
+                  0.15811388300841903
+                ],
+                "radius_ci_m": [
+                  18.0,
+                  18.0
+                ],
+                "radius_m": 18.0,
+                "radius_status": "finite",
+                "threshold": 1.365881554819174,
+                "window_s": 30.0
+              },
+              {
+                "bootstrap_target_reached_fraction": 1.0,
+                "false_alarm_control": false,
+                "n": [
+                  4,
+                  2,
+                  2,
+                  2
+                ],
+                "pd": [
+                  0.0,
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "pd_ci_hi": [
+                  0.6023646356164746,
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "pd_ci_lo": [
+                  0.0,
+                  0.15811388300841903,
+                  0.15811388300841903,
+                  0.15811388300841903
+                ],
+                "radius_ci_m": [
+                  18.0,
+                  18.0
+                ],
+                "radius_m": 18.0,
+                "radius_status": "finite",
+                "threshold": 1.2560199410788793,
+                "window_s": 60.0
+              }
+            ]
+          },
+          "fused_50": {
+            "windows": [
+              {
+                "bootstrap_target_reached_fraction": 1.0,
+                "false_alarm_control": false,
+                "n": [
+                  4,
+                  2,
+                  2,
+                  2
+                ],
+                "pd": [
+                  0.0,
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "pd_ci_hi": [
+                  0.6023646356164746,
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "pd_ci_lo": [
+                  0.0,
+                  0.15811388300841903,
+                  0.15811388300841903,
+                  0.15811388300841903
+                ],
+                "radius_ci_m": [
+                  18.0,
+                  18.0
+                ],
+                "radius_m": 18.0,
+                "radius_status": "finite",
+                "threshold": 1.458778354510565,
+                "window_s": 10.0
+              },
+              {
+                "bootstrap_target_reached_fraction": 1.0,
+                "false_alarm_control": false,
+                "n": [
+                  4,
+                  2,
+                  2,
+                  2
+                ],
+                "pd": [
+                  0.0,
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "pd_ci_hi": [
+                  0.6023646356164746,
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "pd_ci_lo": [
+                  0.0,
+                  0.15811388300841903,
+                  0.15811388300841903,
+                  0.15811388300841903
+                ],
+                "radius_ci_m": [
+                  18.0,
+                  18.0
+                ],
+                "radius_m": 18.0,
+                "radius_status": "finite",
+                "threshold": 1.2276884294474277,
+                "window_s": 30.0
+              },
+              {
+                "bootstrap_target_reached_fraction": 1.0,
+                "false_alarm_control": false,
+                "n": [
+                  4,
+                  2,
+                  2,
+                  2
+                ],
+                "pd": [
+                  0.0,
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "pd_ci_hi": [
+                  0.6023646356164746,
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "pd_ci_lo": [
+                  0.0,
+                  0.15811388300841903,
+                  0.15811388300841903,
+                  0.15811388300841903
+                ],
+                "radius_ci_m": [
+                  18.0,
+                  18.0
+                ],
+                "radius_m": 18.0,
+                "radius_status": "finite",
+                "threshold": 1.1311698755621913,
+                "window_s": 60.0
+              }
+            ]
+          },
+          "tdoa_gls_15": {
+            "windows": [
+              {
+                "bootstrap_target_reached_fraction": 1.0,
+                "false_alarm_control": false,
+                "n": [
+                  4,
+                  2,
+                  2,
+                  2
+                ],
+                "pd": [
+                  0.0,
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "pd_ci_hi": [
+                  0.6023646356164746,
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "pd_ci_lo": [
+                  0.0,
+                  0.15811388300841903,
+                  0.15811388300841903,
+                  0.15811388300841903
+                ],
+                "radius_ci_m": [
+                  18.0,
+                  18.0
+                ],
+                "radius_m": 18.0,
+                "radius_status": "finite",
+                "threshold": 0.5860399935718109,
+                "window_s": 10.0
+              },
+              {
+                "bootstrap_target_reached_fraction": 1.0,
+                "false_alarm_control": false,
+                "n": [
+                  4,
+                  2,
+                  2,
+                  2
+                ],
+                "pd": [
+                  0.0,
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "pd_ci_hi": [
+                  0.6023646356164746,
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "pd_ci_lo": [
+                  0.0,
+                  0.15811388300841903,
+                  0.15811388300841903,
+                  0.15811388300841903
+                ],
+                "radius_ci_m": [
+                  18.0,
+                  18.0
+                ],
+                "radius_m": 18.0,
+                "radius_status": "finite",
+                "threshold": 0.12434219558783446,
+                "window_s": 30.0
+              },
+              {
+                "bootstrap_target_reached_fraction": 1.0,
+                "false_alarm_control": false,
+                "n": [
+                  4,
+                  2,
+                  2,
+                  2
+                ],
+                "pd": [
+                  0.0,
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "pd_ci_hi": [
+                  0.6023646356164746,
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "pd_ci_lo": [
+                  0.0,
+                  0.15811388300841903,
+                  0.15811388300841903,
+                  0.15811388300841903
+                ],
+                "radius_ci_m": [
+                  17.333333333333336,
+                  18.0
+                ],
+                "radius_m": 18.0,
+                "radius_status": "finite",
+                "threshold": 0.07879641265495456,
+                "window_s": 60.0
+              }
+            ]
+          },
+          "tdoa_gls_150": {
+            "windows": [
+              {
+                "bootstrap_target_reached_fraction": 1.0,
+                "false_alarm_control": false,
+                "n": [
+                  4,
+                  2,
+                  2,
+                  2
+                ],
+                "pd": [
+                  0.5,
+                  0.5,
+                  1.0,
+                  1.0
+                ],
+                "pd_ci_hi": [
+                  0.932414013511457,
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "pd_ci_lo": [
+                  0.0,
+                  0.01257911709342506,
+                  0.15811388300841903,
+                  0.15811388300841903
+                ],
+                "radius_ci_m": [
+                  18.0,
+                  60.6286626604159
+                ],
+                "radius_m": 60.6286626604159,
+                "radius_status": "finite",
+                "threshold": 0.07786025293377687,
+                "window_s": 10.0
+              },
+              {
+                "bootstrap_target_reached_fraction": 1.0,
+                "false_alarm_control": false,
+                "n": [
+                  4,
+                  2,
+                  2,
+                  2
+                ],
+                "pd": [
+                  0.5,
+                  0.5,
+                  1.0,
+                  1.0
+                ],
+                "pd_ci_hi": [
+                  0.932414013511457,
+                  0.9874208829065749,
+                  1.0,
+                  1.0
+                ],
+                "pd_ci_lo": [
+                  0.067585986488543,
+                  0.0,
+                  0.15811388300841903,
+                  0.15811388300841903
+                ],
+                "radius_ci_m": [
+                  60.6286626604159,
+                  69.6440450636899
+                ],
+                "radius_m": 60.6286626604159,
+                "radius_status": "finite",
+                "threshold": 0.07366817953884607,
+                "window_s": 30.0
+              },
+              {
+                "bootstrap_target_reached_fraction": 1.0,
+                "false_alarm_control": false,
+                "n": [
+                  4,
+                  2,
+                  2,
+                  2
+                ],
+                "pd": [
+                  0.25,
+                  0.5,
+                  1.0,
+                  1.0
+                ],
+                "pd_ci_hi": [
+                  0.8058795503167565,
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "pd_ci_lo": [
+                  0.0,
+                  0.0,
+                  0.15811388300841903,
+                  0.15811388300841903
+                ],
+                "radius_ci_m": [
+                  16.0,
+                  69.6440450636899
+                ],
+                "radius_m": 60.6286626604159,
+                "radius_status": "finite",
+                "threshold": 0.0481575336908293,
+                "window_s": 60.0
+              }
+            ]
+          },
+          "tdoa_gls_50": {
+            "windows": [
+              {
+                "bootstrap_target_reached_fraction": 1.0,
+                "false_alarm_control": false,
+                "n": [
+                  4,
+                  2,
+                  2,
+                  2
+                ],
+                "pd": [
+                  0.0,
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "pd_ci_hi": [
+                  0.6023646356164746,
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "pd_ci_lo": [
+                  0.0,
+                  0.15811388300841903,
+                  0.15811388300841903,
+                  0.15811388300841903
+                ],
+                "radius_ci_m": [
+                  17.333333333333336,
+                  18.0
+                ],
+                "radius_m": 18.0,
+                "radius_status": "finite",
+                "threshold": 0.4123492697693399,
+                "window_s": 10.0
+              },
+              {
+                "bootstrap_target_reached_fraction": 1.0,
+                "false_alarm_control": false,
+                "n": [
+                  4,
+                  2,
+                  2,
+                  2
+                ],
+                "pd": [
+                  0.5,
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "pd_ci_hi": [
+                  0.932414013511457,
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "pd_ci_lo": [
+                  0.067585986488543,
+                  0.15811388300841903,
+                  0.15811388300841903,
+                  0.15811388300841903
+                ],
+                "radius_ci_m": [
+                  12.000000000000002,
+                  16.0
+                ],
+                "radius_m": 16.0,
+                "radius_status": "finite",
+                "threshold": 0.05322907142970813,
+                "window_s": 30.0
+              },
+              {
+                "bootstrap_target_reached_fraction": 1.0,
+                "false_alarm_control": false,
+                "n": [
+                  4,
+                  2,
+                  2,
+                  2
+                ],
+                "pd": [
+                  0.25,
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "pd_ci_hi": [
+                  0.8058795503167565,
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "pd_ci_lo": [
+                  0.006309463209709871,
+                  0.15811388300841903,
+                  0.15811388300841903,
+                  0.15811388300841903
+                ],
+                "radius_ci_m": [
+                  12.000000000000002,
+                  17.333333333333336
+                ],
+                "radius_m": 17.333333333333336,
+                "radius_status": "finite",
+                "threshold": 0.040067117094255714,
+                "window_s": 60.0
+              }
+            ]
+          },
+          "tdoa_only_15": {
+            "windows": [
+              {
+                "bootstrap_target_reached_fraction": 1.0,
+                "false_alarm_control": false,
+                "n": [
+                  4,
+                  2,
+                  2,
+                  2
+                ],
+                "pd": [
+                  0.75,
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "pd_ci_hi": [
+                  0.9936905367902902,
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "pd_ci_lo": [
+                  0.19412044968324346,
+                  0.15811388300841903,
+                  0.15811388300841903,
+                  0.15811388300841903
+                ],
+                "radius_ci_m": [
+                  12.000000000000002,
+                  16.0
+                ],
+                "radius_m": 12.000000000000002,
+                "radius_status": "finite",
+                "threshold": 9.15830466535316,
+                "window_s": 10.0
+              },
+              {
+                "bootstrap_target_reached_fraction": 1.0,
+                "false_alarm_control": false,
+                "n": [
+                  4,
+                  2,
+                  2,
+                  2
+                ],
+                "pd": [
+                  0.75,
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "pd_ci_hi": [
+                  0.9936905367902902,
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "pd_ci_lo": [
+                  0.19412044968324346,
+                  0.15811388300841903,
+                  0.15811388300841903,
+                  0.15811388300841903
+                ],
+                "radius_ci_m": [
+                  12.000000000000002,
+                  16.0
+                ],
+                "radius_m": 12.000000000000002,
+                "radius_status": "finite",
+                "threshold": 9.465774502937935,
+                "window_s": 30.0
+              },
+              {
+                "bootstrap_target_reached_fraction": 1.0,
+                "false_alarm_control": false,
+                "n": [
+                  4,
+                  2,
+                  2,
+                  2
+                ],
+                "pd": [
+                  0.75,
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "pd_ci_hi": [
+                  0.9936905367902902,
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "pd_ci_lo": [
+                  0.19412044968324346,
+                  0.15811388300841903,
+                  0.15811388300841903,
+                  0.15811388300841903
+                ],
+                "radius_ci_m": [
+                  12.000000000000002,
+                  16.0
+                ],
+                "radius_m": 12.000000000000002,
+                "radius_status": "finite",
+                "threshold": 9.174952330463718,
+                "window_s": 60.0
+              }
+            ]
+          },
+          "tdoa_only_150": {
+            "windows": [
+              {
+                "bootstrap_target_reached_fraction": 1.0,
+                "false_alarm_control": false,
+                "n": [
+                  4,
+                  2,
+                  2,
+                  2
+                ],
+                "pd": [
+                  0.0,
+                  0.0,
+                  0.5,
+                  1.0
+                ],
+                "pd_ci_hi": [
+                  0.6023646356164746,
+                  0.841886116991581,
+                  1.0,
+                  1.0
+                ],
+                "pd_ci_lo": [
+                  0.0,
+                  0.0,
+                  0.01257911709342506,
+                  0.15811388300841903
+                ],
+                "radius_ci_m": [
+                  69.6440450636899,
+                  242.51465064166362
+                ],
+                "radius_m": 242.51465064166362,
+                "radius_status": "finite",
+                "threshold": 88.39074108833577,
+                "window_s": 10.0
+              },
+              {
+                "bootstrap_target_reached_fraction": 1.0,
+                "false_alarm_control": false,
+                "n": [
+                  4,
+                  2,
+                  2,
+                  2
+                ],
+                "pd": [
+                  0.0,
+                  0.0,
+                  1.0,
+                  1.0
+                ],
+                "pd_ci_hi": [
+                  0.6023646356164746,
+                  0.841886116991581,
+                  1.0,
+                  1.0
+                ],
+                "pd_ci_lo": [
+                  0.0,
+                  0.0,
+                  0.15811388300841903,
+                  0.15811388300841903
+                ],
+                "radius_ci_m": [
+                  60.6286626604159,
+                  69.6440450636899
+                ],
+                "radius_m": 69.6440450636899,
+                "radius_status": "finite",
+                "threshold": 88.38512619370573,
+                "window_s": 30.0
+              },
+              {
+                "bootstrap_target_reached_fraction": 1.0,
+                "false_alarm_control": false,
+                "n": [
+                  4,
+                  2,
+                  2,
+                  2
+                ],
+                "pd": [
+                  0.0,
+                  0.5,
+                  1.0,
+                  1.0
+                ],
+                "pd_ci_hi": [
+                  0.6023646356164746,
+                  0.9874208829065749,
+                  1.0,
+                  1.0
+                ],
+                "pd_ci_lo": [
+                  0.0,
+                  0.0,
+                  0.15811388300841903,
+                  0.15811388300841903
+                ],
+                "radius_ci_m": [
+                  60.6286626604159,
+                  69.6440450636899
+                ],
+                "radius_m": 60.6286626604159,
+                "radius_status": "finite",
+                "threshold": 85.09785317221113,
+                "window_s": 60.0
+              }
+            ]
+          },
+          "tdoa_only_50": {
+            "windows": [
+              {
+                "bootstrap_target_reached_fraction": 1.0,
+                "false_alarm_control": false,
+                "n": [
+                  4,
+                  2,
+                  2,
+                  2
+                ],
+                "pd": [
+                  0.0,
+                  0.5,
+                  1.0,
+                  1.0
+                ],
+                "pd_ci_hi": [
+                  0.6023646356164746,
+                  0.9874208829065749,
+                  1.0,
+                  1.0
+                ],
+                "pd_ci_lo": [
+                  0.0,
+                  0.0,
+                  0.15811388300841903,
+                  0.15811388300841903
+                ],
+                "radius_ci_m": [
+                  60.6286626604159,
+                  69.6440450636899
+                ],
+                "radius_m": 60.6286626604159,
+                "radius_status": "finite",
+                "threshold": 33.80185944756457,
+                "window_s": 10.0
+              },
+              {
+                "bootstrap_target_reached_fraction": 1.0,
+                "false_alarm_control": false,
+                "n": [
+                  4,
+                  2,
+                  2,
+                  2
+                ],
+                "pd": [
+                  0.0,
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "pd_ci_hi": [
+                  0.6023646356164746,
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "pd_ci_lo": [
+                  0.0,
+                  0.15811388300841903,
+                  0.15811388300841903,
+                  0.15811388300841903
+                ],
+                "radius_ci_m": [
+                  17.333333333333336,
+                  18.0
+                ],
+                "radius_m": 18.0,
+                "radius_status": "finite",
+                "threshold": 29.11832890251123,
+                "window_s": 30.0
+              },
+              {
+                "bootstrap_target_reached_fraction": 1.0,
+                "false_alarm_control": false,
+                "n": [
+                  4,
+                  2,
+                  2,
+                  2
+                ],
+                "pd": [
+                  0.0,
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "pd_ci_hi": [
+                  0.6023646356164746,
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "pd_ci_lo": [
+                  0.0,
+                  0.15811388300841903,
+                  0.15811388300841903,
+                  0.15811388300841903
+                ],
+                "radius_ci_m": [
+                  16.0,
+                  18.0
+                ],
+                "radius_m": 18.0,
+                "radius_status": "finite",
+                "threshold": 28.50787309453314,
+                "window_s": 60.0
+              }
+            ]
+          }
+        },
+        "false_alarm_upper_limit": 0.02,
+        "interval_method": "approximate pointwise 95% environment-cluster percentile bootstrap; rate intervals include a binomial floor",
+        "n_boot": 10,
+        "null_convention": "null radius/endpoint means above tested grid; null difference interval means an unidentified paired difference",
+        "p_fa_target": 0.01,
+        "radius_interval_method": "percentiles of bootstrap first-crossing radii, including non-crossings",
+        "seps_m": [
+          0.0,
+          20.0,
+          80.0,
+          320.0
+        ],
+        "target_pd": 0.9,
+        "windows_s": [
+          10,
+          30,
+          60
+        ]
+      }
+    }
+  ],
+  "manifest": "3eaf4b49fa3227447895dc4574fd80830b57377c3e1c5b130211dc6822b97f9f",
+  "purpose": "smoke"
+}

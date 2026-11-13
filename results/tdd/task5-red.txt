@@ -1,0 +1,51 @@
+.FF                                                                      [100%]
+=================================== FAILURES ===================================
+_______ test_report_marks_smoke_partial_unbounded_and_failed_calibration _______
+
+    def test_report_marks_smoke_partial_unbounded_and_failed_calibration():
+        manifest = {"git_commit": "def", "protocol": {"conditions": [{"name": "independent"}, {"name": "persistent"}]}}
+>       report = api().render_report(fixture_summary(), manifest)
+                 ^^^^^
+
+tests/test_frozen_report.py:37: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def api():
+        name = "ridbind.experiments.frozen_report"
+>       assert importlib.util.find_spec(name) is not None, "frozen results reporting is missing"
+E       AssertionError: frozen results reporting is missing
+E       assert None is not None
+E        +  where None = <function find_spec at 0x103138b80>('ridbind.experiments.frozen_report')
+E        +    where <function find_spec at 0x103138b80> = <module 'importlib.util' (frozen)>.find_spec
+E        +      where <module 'importlib.util' (frozen)> = importlib.util
+
+tests/test_frozen_report.py:10: AssertionError
+________ test_report_preserves_finite_negative_effect_and_no_guarantee _________
+
+    def test_report_preserves_finite_negative_effect_and_no_guarantee():
+        summary = fixture_summary()
+        summary["purpose"] = "production"
+        comparison = summary["conditions"][0]["own_calibration"]["comparisons"][0]
+        comparison.update(radius_difference_m=-10., radius_difference_ci_m=[-15., -5.],
+                          both_false_alarm_bounds_at_most_002=True, fused_advantage_supported=True)
+        manifest = {"git_commit": "def", "protocol": {"conditions": [{"name": "independent"}]}}
+>       report = api().render_report(summary, manifest)
+                 ^^^^^
+
+tests/test_frozen_report.py:53: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def api():
+        name = "ridbind.experiments.frozen_report"
+>       assert importlib.util.find_spec(name) is not None, "frozen results reporting is missing"
+E       AssertionError: frozen results reporting is missing
+E       assert None is not None
+E        +  where None = <function find_spec at 0x103138b80>('ridbind.experiments.frozen_report')
+E        +    where <function find_spec at 0x103138b80> = <module 'importlib.util' (frozen)>.find_spec
+E        +      where <module 'importlib.util' (frozen)> = importlib.util
+
+tests/test_frozen_report.py:10: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_frozen_report.py::test_report_marks_smoke_partial_unbounded_and_failed_calibration
+FAILED tests/test_frozen_report.py::test_report_preserves_finite_negative_effect_and_no_guarantee
+2 failed, 1 passed in 0.36s

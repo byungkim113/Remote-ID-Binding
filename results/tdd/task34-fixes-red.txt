@@ -1,0 +1,88 @@
+.........FF...........FFF                                                [100%]
+=================================== FAILURES ===================================
+__________ test_one_sided_non_crossing_is_explicitly_unidentified[0] ___________
+
+crossing_detector = 0
+
+    @pytest.mark.parametrize("crossing_detector", [0, 1])
+    def test_one_sided_non_crossing_is_explicitly_unidentified(crossing_detector):
+        cal, env, tests, te = fixture_scores()
+        tests[10.][:, 1 - crossing_detector] = 0
+        result = summarize(cal, env, tests, te)
+>       assert result["comparisons"][0]["radius_difference_ci_m"] is None
+E       assert [None, None] is None
+
+tests/test_frozen_analysis.py:129: AssertionError
+__________ test_one_sided_non_crossing_is_explicitly_unidentified[1] ___________
+
+crossing_detector = 1
+
+    @pytest.mark.parametrize("crossing_detector", [0, 1])
+    def test_one_sided_non_crossing_is_explicitly_unidentified(crossing_detector):
+        cal, env, tests, te = fixture_scores()
+        tests[10.][:, 1 - crossing_detector] = 0
+        result = summarize(cal, env, tests, te)
+>       assert result["comparisons"][0]["radius_difference_ci_m"] is None
+E       assert [None, None] is None
+
+tests/test_frozen_analysis.py:129: AssertionError
+________________ test_first_condition_must_match_reference_base ________________
+
+    def test_first_condition_must_match_reference_base():
+        spec = small_protocol()
+        spec["conditions"].reverse()
+>       with pytest.raises(ValueError, match="base"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/test_frozen.py:81: Failed
+_ test_resume_rejects_missing_prerequisites_after_evaluation[thresholds.json] __
+
+tmp_path = PosixPath('/Volumes/PortableSSD/rid-binding-validation-20261106/results/frozen-review-tmp/test_resume_rejects_missing_pr0')
+missing = 'thresholds.json'
+
+    @pytest.mark.parametrize("missing", ["thresholds.json", "calibration.npz"])
+    def test_resume_rejects_missing_prerequisites_after_evaluation(tmp_path, missing):
+        spec = small_protocol()
+        spec["conditions"] = spec["conditions"][:1]
+        api().run_protocol(spec, tmp_path)
+        (tmp_path / "independent" / missing).unlink()
+>       with pytest.raises(FileNotFoundError, match="prerequisite"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE FileNotFoundError
+
+tests/test_frozen.py:91: Failed
+----------------------------- Captured stdout call -----------------------------
+independent: calibrating 20 flights in 2 environments
+independent: evaluating 36 held-out flights
+independent: archived and analyzed (0.2 s)
+independent: archived and analyzed (0.0 s)
+_ test_resume_rejects_missing_prerequisites_after_evaluation[calibration.npz] __
+
+tmp_path = PosixPath('/Volumes/PortableSSD/rid-binding-validation-20261106/results/frozen-review-tmp/test_resume_rejects_missing_pr1')
+missing = 'calibration.npz'
+
+    @pytest.mark.parametrize("missing", ["thresholds.json", "calibration.npz"])
+    def test_resume_rejects_missing_prerequisites_after_evaluation(tmp_path, missing):
+        spec = small_protocol()
+        spec["conditions"] = spec["conditions"][:1]
+        api().run_protocol(spec, tmp_path)
+        (tmp_path / "independent" / missing).unlink()
+>       with pytest.raises(FileNotFoundError, match="prerequisite"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE FileNotFoundError
+
+tests/test_frozen.py:91: Failed
+----------------------------- Captured stdout call -----------------------------
+independent: calibrating 20 flights in 2 environments
+independent: evaluating 36 held-out flights
+independent: archived and analyzed (0.2 s)
+independent: calibrating 20 flights in 2 environments
+independent: archived and analyzed (0.1 s)
+=========================== short test summary info ============================
+FAILED tests/test_frozen_analysis.py::test_one_sided_non_crossing_is_explicitly_unidentified[0]
+FAILED tests/test_frozen_analysis.py::test_one_sided_non_crossing_is_explicitly_unidentified[1]
+FAILED tests/test_frozen.py::test_first_condition_must_match_reference_base
+FAILED tests/test_frozen.py::test_resume_rejects_missing_prerequisites_after_evaluation[thresholds.json]
+FAILED tests/test_frozen.py::test_resume_rejects_missing_prerequisites_after_evaluation[calibration.npz]
+5 failed, 20 passed in 3.54s

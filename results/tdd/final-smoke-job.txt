@@ -1,0 +1,9 @@
+independent: calibrating 20 flights in 2 environments
+independent: evaluating 36 held-out flights
+independent: archived and analyzed (0.9 s)
+persistent: calibrating 20 flights in 2 environments
+persistent: evaluating 36 held-out flights
+persistent: archived and analyzed (0.7 s)
+independent: archived and analyzed (0.0 s)
+persistent: archived and analyzed (0.0 s)
+Complete: results/frozen-smoke-20261109-final/report.md

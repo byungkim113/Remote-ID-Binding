@@ -1,0 +1,51 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+_____________ test_job_completes_simulation_reanalysis_and_report ______________
+
+tmp_path = PosixPath('/Volumes/PortableSSD/rid-binding-validation-20261106/results/job-test-tmp/test_job_completes_simulation_0')
+
+    def test_job_completes_simulation_reanalysis_and_report(tmp_path):
+        spec = small_protocol()
+        spec["conditions"] = spec["conditions"][:1]
+>       api().execute_job(spec, tmp_path, workers=1)
+        ^^^^^
+
+tests/test_validation_job.py:19: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def api():
+        name = "ridbind.experiments.validation_job"
+>       assert importlib.util.find_spec(name) is not None, "durable validation job is missing"
+E       AssertionError: durable validation job is missing
+E       assert None is not None
+E        +  where None = <function find_spec at 0x1048a8b80>('ridbind.experiments.validation_job')
+E        +    where <function find_spec at 0x1048a8b80> = <module 'importlib.util' (frozen)>.find_spec
+E        +      where <module 'importlib.util' (frozen)> = importlib.util
+
+tests/test_validation_job.py:12: AssertionError
+___________ test_job_records_failure_instead_of_claiming_completion ____________
+
+tmp_path = PosixPath('/Volumes/PortableSSD/rid-binding-validation-20261106/results/job-test-tmp/test_job_records_failure_inste0')
+
+    def test_job_records_failure_instead_of_claiming_completion(tmp_path):
+        with pytest.raises(ValueError):
+>           api().execute_job({**small_protocol(), "n_cal": 0}, tmp_path)
+            ^^^^^
+
+tests/test_validation_job.py:31: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def api():
+        name = "ridbind.experiments.validation_job"
+>       assert importlib.util.find_spec(name) is not None, "durable validation job is missing"
+E       AssertionError: durable validation job is missing
+E       assert None is not None
+E        +  where None = <function find_spec at 0x1048a8b80>('ridbind.experiments.validation_job')
+E        +    where <function find_spec at 0x1048a8b80> = <module 'importlib.util' (frozen)>.find_spec
+E        +      where <module 'importlib.util' (frozen)> = importlib.util
+
+tests/test_validation_job.py:12: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_validation_job.py::test_job_completes_simulation_reanalysis_and_report
+FAILED tests/test_validation_job.py::test_job_records_failure_instead_of_claiming_completion
+2 failed in 0.27s

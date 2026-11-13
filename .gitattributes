@@ -1,0 +1,11 @@
+# Preserve archived numerical exports byte-for-byte, including CSV CRLF endings.
+*.csv -text whitespace=cr-at-eol
+*.npz -text
+*.pdf -text
+*.png -text
+*.zip -text
+# Source hashes and recorded JSON identities must also survive checkout unchanged.
+src/ridbind/** -text
+*.json -text
+# Retain the original spacing in captured pytest red/green transcripts.
+results/tdd/*.txt -text -whitespace
