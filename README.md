@@ -43,6 +43,16 @@ diff -r results/frozen-exports/generated reproduced/exports/generated
 
 The exporter reads the saved summary and writes three numerical tables, a CSV of the 144 plotted estimates, an export manifest, and a six-panel figure in PDF and PNG formats. The [reference exports](results/frozen-exports) allow direct comparison. To use a newly simulated run, pass `--summary reproduced/full/summary.json --out reproduced/full-exports` to the exporter.
 
+The archived PDF and PNG were produced separately with Matplotlib 3.9.4. To reproduce their original rendering, use CPython 3.9.6 and the [figure environment](requirements-figure.txt). The commands below also compare the regenerated image files with the archived versions.
+
+```sh
+python3.9 -m venv reproduced/figure-env
+reproduced/figure-env/bin/python -m pip install -r requirements-figure.txt
+reproduced/figure-env/bin/python scripts/export_manuscript_results.py --out reproduced/reference-render
+cmp results/frozen-exports/figures/frozen_primary.pdf reproduced/reference-render/figures/frozen_primary.pdf
+cmp results/frozen-exports/figures/frozen_primary.png reproduced/reference-render/figures/frozen_primary.png
+```
+
 ## Run the simulation from scratch
 
 The small configuration exercises simulation, calibration, reanalysis, and report generation. The full configuration uses the production sample counts, separate calibration and evaluation environments, and four workers. The original full run took about 24 hours. Use a fresh output directory for a fresh run.
