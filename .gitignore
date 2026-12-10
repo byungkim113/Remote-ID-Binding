@@ -14,7 +14,7 @@
 *.tmp
 **/build/
 **/.table-qa-*/
-/submission/qa/
+/reproduced/
 data/
 __pycache__/
 *.pyc

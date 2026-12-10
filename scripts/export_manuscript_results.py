@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Export manuscript tables and figures from the saved frozen production summary.
+"""Export numerical tables and figures from the saved frozen production summary.
 
 Run from the repository root:
     python3 scripts/export_manuscript_results.py
@@ -20,6 +20,7 @@ import io
 import json
 import math
 import os
+import shlex
 from pathlib import Path
 import tempfile
 
@@ -369,15 +370,19 @@ def export_figure(conditions: dict, destination: Path, generated: Path) -> int:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--summary", type=Path, default=ROOT / "results/frozen-production/summary.json")
-    parser.add_argument("--manuscript", type=Path, default=ROOT / "submission/drones_draft")
+    parser.add_argument(
+        "--out", "--manuscript", dest="out", type=Path,
+        default=ROOT / "reproduced/exports",
+        help="Directory for generated tables, plot data, and figures.",
+    )
     args = parser.parse_args()
     source = args.summary.resolve()
     payload = source.read_bytes()
     summary = json.loads(payload)
     conditions = validate(summary)
     source_hash = hashlib.sha256(payload).hexdigest()
-    generated = args.manuscript.resolve() / "generated"
-    figures = args.manuscript.resolve() / "figures"
+    generated = args.out.resolve() / "generated"
+    figures = args.out.resolve() / "figures"
     generated.mkdir(parents=True, exist_ok=True)
     figures.mkdir(parents=True, exist_ok=True)
     preamble = (
@@ -395,7 +400,7 @@ def main() -> None:
         points = export_figure(conditions, figures, generated)
         tempfile.tempdir = None
     receipt = {
-        "source": "results/frozen-production/summary.json",
+        "source": str(source.relative_to(ROOT) if source.is_relative_to(ROOT) else source),
         "source_sha256": source_hash,
         "manifest_sha256": summary["manifest"],
         "purpose": summary["purpose"],
@@ -407,7 +412,7 @@ def main() -> None:
         "n_boot": conditions["independent"]["own_calibration"]["n_boot"],
         "nominal_false_alarm_target": 0.01,
         "detection_target": 0.9,
-        "regeneration_command": "python3 scripts/export_manuscript_results.py",
+        "regeneration_command": shlex.join(["python3", "scripts/export_manuscript_results.py", *sys.argv[1:]]),
     }
     (generated / "export_manifest.json").write_text(json.dumps(receipt, indent=2, sort_keys=True) + "\n")
     require(source.read_bytes() == payload, "The frozen summary changed during export")

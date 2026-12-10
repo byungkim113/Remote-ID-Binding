@@ -2,7 +2,7 @@
 
 Implementation verified 2026-11-09 in the SSD worktree `validation/frozen-20261106`.
 
-Production completed all nine conditions on 2026-11-12 at 04:50:28 UTC. The automatic reanalysis reproduced the summary exactly, and a separate completion audit verified archive integrity and the frozen source hashes. The selected manuscript draft incorporated these results on 2026-11-13; see [the revision record](paper-revision-2026-11-13.md).
+Production completed all nine conditions on 2026-11-12 at 04:50:28 UTC. The automatic reanalysis reproduced the summary exactly, and a separate completion audit verified archive integrity and the frozen source hashes.
 
 ## TDD evidence
 
@@ -41,6 +41,6 @@ Calibration matters. Transferring independent-error thresholds into the persiste
 
 These results support a conditional simulation contribution, not a general claim that fusion outperforms timing. The GLS comparator uses the simulator's known covariance and targets constant displacement. Intervals are approximate and pointwise, with environment resampling and calibration uncertainty; the binomial floor does not establish exact coverage under clustering. The false-alarm criterion is an upper interval bound of 2% at a nominal 1% target.
 
-## Manuscript revision
+## Numerical exports
 
-The two-author draft in `submission/drones_draft/` now distinguishes the frozen evaluation from the retained developmental, sequential and sensitivity studies. Its primary figure and three tables are generated directly from the saved summary by `scripts/export_manuscript_results.py`, with nonnegative separation axes and readable ticks. Older intervals have not been retroactively validated, and this experiment supplies no hardware evidence. The confirmed no-conflicts declaration and the private repository's access status are included in the revised draft.
+The [results exporter](../../scripts/export_manuscript_results.py) generates the primary figure and three tables from the saved summary. The [reproduction instructions](../../README.md) cover a new simulation run, archived-score reanalysis, and figure and table export.

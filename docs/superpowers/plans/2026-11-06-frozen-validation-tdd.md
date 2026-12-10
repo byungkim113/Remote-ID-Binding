@@ -18,7 +18,6 @@ Every test command below uses `env PYTHONPATH=src PYTHONDONTWRITEBYTECODE=1 OPEN
 ## Task 0: Preserve inputs and establish baseline
 
 - [x] Create isolated SSD worktree on branch `validation/frozen-20261106` from `53c11fb`.
-- [x] Copy original paper, revised PDF and LaTeX package into `submission/`.
 - [x] Run the existing 81 tests; record baseline. Initial setup lacked the parent of pytest's temporary directory; create `results/` and rerun before implementation.
 
 ## Task 1: Known-covariance timing comparator

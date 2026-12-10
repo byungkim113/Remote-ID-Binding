@@ -1,81 +1,79 @@
-# Remote ID Binding
+# Remote ID binding experiments
 
-Code and simulations for **Binding Broadcast Remote ID to Aircraft Downlinks Using Timing and Learned Radio Maps**, by Byung Kim and Yucheng Wang. The detector compares a Remote ID module with an independently identified aircraft downlink using timing-derived positions and learned signal-strength maps.
+This repository contains the simulator and evaluation data for testing whether a broadcast Remote ID module and an independently observed aircraft downlink travel on the same aircraft. The experiments generate their own flight trajectories, receiver observations, and radio maps. The frozen evaluation covers nine conditions and 90,900 simulated flights.
 
-The frozen evaluation tests whether this combination retains a benefit against a timing comparator that uses the simulator's temporal covariance. The repository includes source, configurations, tests, archived trial scores, reports, and the revised manuscript. It is private; repository access is controlled by the owner.
+## Install
 
-## Status
-
-Production completed on 2026-11-12 at 04:50 UTC: **9/9 conditions, 90,900 scored flights**. Reanalysis from saved scores reproduced the summary exactly. The completion audit verified all 81 numerical archives, disjoint calibration/evaluation environments, and unchanged frozen source hashes. The final implementation test run recorded 171 passing tests in `results/tdd/final-suite.txt`.
-
-The frozen protocol used 400 independent calibration sites and 400 independent evaluation sites per condition, 4,000 calibration flights, 4,000 honest test flights and 300 attack flights at each of seven separations. It retained the paper's main simulator resolution and map-training counts, with four workers and one numerical-library thread per process.
-
-Read the [production report](results/frozen-production/report.md), [CSV results](results/frozen-production/rates.csv), and [execution record](docs/results/frozen-validation-2026-11-06.md). Nine PDF and nine PNG figures are saved beside the report. `results/frozen-production/status.json` records completion; no simulation remains running or needs to be resumed.
-
-The results support a conditional fusion benefit, particularly with large or persistent timing errors. At 30 seconds and module r95 = 150 m, fusion improves the binding radius in six of nine conditions, but loses under log-distance path loss, increased antenna variation, and 120 m altitude. Under persistent errors, the radii are 33.6 m for fusion and 145.1 m for GLS timing. With independent errors at r95 = 50 m, 18.1 m versus 18.0 m establishes no advantage.
-
-The [revised paper PDF](submission/AICAP_Drones_Draft.pdf) and [LaTeX package](submission/AICAP_Drones_LaTeX.zip) incorporate the frozen evaluation. The revision retains the previous structure and distinguishes older development studies from the new comparison. The current editable source is [submission/drones_draft/main.tex](submission/drones_draft/main.tex); `paper/` is historical source.
-
-## Install and reproduce
-
-Clone with an account that has repository access. Exact archived-score reanalysis uses Python 3.12.14 and the dependency versions in the production manifest. The figure/table export reads the saved JSON without running the simulator.
+Use Python 3.12.14 on Linux or macOS for exact reanalysis of the archived scores. The production manifest records the scientific dependency versions, which are pinned in [requirements-frozen.txt](requirements-frozen.txt).
 
 ```sh
 git clone https://github.com/byungkim113/Remote-ID-Binding.git
 cd Remote-ID-Binding
+git checkout experiments-v1
 python3.12 -m venv .venv
 . .venv/bin/activate
-python -m pip install -r requirements-frozen.txt
-python -m pip install -e '.[dev]'
-export PYTHONDONTWRITEBYTECODE=1
-export OPENBLAS_NUM_THREADS=1
-export OMP_NUM_THREADS=1
-export VECLIB_MAXIMUM_THREADS=1
-export MPLCONFIGDIR="$PWD/results/matplotlib-cache"
+python -m pip install -r requirements-frozen.txt -e '.[dev]'
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
+mkdir -p reproduced
+export MPLCONFIGDIR="$PWD/reproduced/matplotlib"
+```
+
+Run the commands below from the repository root. New outputs go under `reproduced/`.
+
+## Reanalyze the 81 saved score archives
+
+Copy the archived run into a working directory. The analysis checks the score-file checksums, simulation source hashes, protocol, and dependency versions. It recalculates the thresholds from the saved calibration scores and recomputes the detection rates, binding radii, and uncertainty estimates.
+
+```sh
+mkdir -p reproduced/score-reanalysis
+cp -R results/frozen-production/. reproduced/score-reanalysis/
+python -m ridbind.experiments.frozen configs/frozen_validation.yaml --out reproduced/score-reanalysis --analysis-only
+cmp results/frozen-production/summary.json reproduced/score-reanalysis/summary.json
+python -m ridbind.experiments.frozen_report reproduced/score-reanalysis
+```
+
+A successful `cmp` prints nothing. The [saved summary](results/frozen-production/summary.json) has SHA-256 `e21e35233ff14fe7d591b4215c925398b0ccde357e68a533eccfa1c9dc29fd04`. The [run manifest](results/frozen-production/manifest.json) records the software and source files used for the original run. The recorded commit ID predates preparation of this public repository. The archived source-file hashes allow direct verification.
+
+## Regenerate the tables and figure
+
+```sh
 python scripts/export_manuscript_results.py
+diff -r results/frozen-exports/generated reproduced/exports/generated
 ```
 
-This regenerates the manuscript's figure and three tables in `submission/drones_draft/`, plus a CSV of plotted points and a source-hash manifest. Compile the manuscript with:
+The exporter reads the saved summary and writes three numerical tables, a CSV of the 144 plotted estimates, an export manifest, and a six-panel figure in PDF and PNG formats. The [reference exports](results/frozen-exports) allow direct comparison. To use a newly simulated run, pass `--summary reproduced/full/summary.json --out reproduced/full-exports` to the exporter.
+
+## Run the simulation from scratch
+
+The small configuration exercises simulation, calibration, reanalysis, and report generation. The full configuration uses the production sample counts, separate calibration and evaluation environments, and four workers. The original full run took about 24 hours. Use a fresh output directory for a fresh run.
 
 ```sh
-cd submission/drones_draft
-latexmk -pdf -interaction=nonstopmode -halt-on-error -outdir=build main.tex
-cd ../..
+python -m ridbind.experiments.validation_job configs/smoke/frozen_validation.yaml --out reproduced/smoke --workers 2
+python -m ridbind.experiments.validation_job configs/frozen_validation.yaml --out reproduced/full --workers 4
 ```
 
-To reanalyze without simulation:
+The [frozen protocol](configs/frozen_validation.yaml) specifies the seeds, environments, flight counts, separation grid, noise conditions, and resampling settings. The [production report](results/frozen-production/report.md) and [rates CSV](results/frozen-production/rates.csv) give the archived results.
+
+## Rerun the development experiments
+
+Each module takes a configuration file, an output directory, and a worker count. For example, the command below runs the development calibration for the final detector.
 
 ```sh
-python -m ridbind.experiments.frozen configs/frozen_validation.yaml --out results/frozen-production --analysis-only
-python -m ridbind.experiments.frozen_report results/frozen-production
+python -m ridbind.experiments.mismatch configs/fv3_calibration.yaml --out reproduced/development --workers 4
 ```
 
-The saved directory rejects source, protocol or dependency drift. A new configuration requires a new output directory and a separately identified evaluation. Completed pools are reused only after checksum and metadata verification. For a full simulation rerun, use a new directory:
+| Experiment | Module after `python -m` | Files under `configs/` |
+| --- | --- | --- |
+| Detector calibration | `ridbind.experiments.mismatch` | `e1_calibration.yaml`, `m5_calibration.yaml`, `h5_calibration.yaml`, `f6_calibration.yaml`, `fv2_calibration.yaml`, `fv3_calibration.yaml` |
+| Development binding radii | `ridbind.experiments.binding_radius` | `e2_binding_radius.yaml`, `m1_m4_radius.yaml`, `h_radius.yaml`, `f_radius.yaml`, `fv2_radius.yaml`, `fv3_radius.yaml` |
+| Sequential detection | `ridbind.experiments.sequential` | `v3_attacks.yaml` |
+| Sensitivity to the measurement setup | `ridbind.experiments.binding_radius` | `v3_radius.yaml` |
+| Changing radio conditions | `ridbind.experiments.mismatch` | `v3_robustness.yaml` |
+
+The [run ledger](docs/results/run-ledger.md) records which development runs completed and where a sweep stopped early. Their configurations and available summaries were retained. Recomputing uncertainty for those runs requires simulating the trials again because the original per-trial scores and calibration outputs were not archived.
+
+## Test the installation
 
 ```sh
-python -m ridbind.experiments.validation_job configs/frozen_validation.yaml --out results/frozen-reproduction --workers 4
+python -m pytest -q
 ```
-
-The full simulation is substantially more expensive than regenerating figures or reanalyzing scores. To run tests with temporary files in the project:
-
-```sh
-python -m pytest -q -p no:cacheprovider --basetemp=results/test-tmp
-```
-
-## Outputs
-
-Each production condition stores calibration and honest/attack NPZ archives, SHA-256 receipts, thresholds, and summaries. The root manifest records resolved configurations, seeds, dependency versions, source hashes and commit. The release includes `report.md`, `rates.csv`, all-condition `summary.json`, nine standalone PDF/PNG detection curves, and `status.json` recording successful archived reanalysis. The manuscript uses separate figures exported from the same summary.
-
-The design and checked TDD plan are under `docs/superpowers/`. Test evidence is under `results/tdd/`. The small smoke run at `results/frozen-smoke-20261109-01/` is visibly labeled as software validation only; the full-resolution timing benchmark also uses too few flights for scientific inference.
-
-## Interpretation limits
-
-The new timing comparator knows the simulator's AR(1) covariance and is designed for constant-offset attacks. Its assumptions are stronger than an unknown real-world covariance estimate. Rate and radius intervals are approximate and pointwise; the binomial endpoint floor does not confer exact cluster coverage. The false-alarm check uses a prespecified 2% upper interval bound at a nominal 1% target. Censored paired radius differences remain unidentified. All outcomes, including reversals and failed calibration checks, are retained.
-
-The frozen evaluation does not retroactively validate older developmental intervals or sequential decision times, and it supplies no hardware evidence. Those historical point estimates are explicitly identified in the revised manuscript. One of the 27 own-calibration comparisons at 30 seconds misses the practical false-alarm check: receiver survey error of 20 m at module r95 = 15 m, where the GLS upper bound is 2.025%.
-
-## Manuscript inputs
-
-`submission/drones_draft/` contains the revised LaTeX and compiled PDF with Byung Kim and Yucheng Wang as equal contributors and co-corresponding authors. It includes the supplied contact details, matching CRediT roles, no-external-funding statement, confirmed no-conflicts statement, and a data-availability statement that accurately describes this private repository. The authors should verify the drafted contribution roles before submission.
-
-`submission/AICAP_original.pdf` preserves the supplied original. `submission/history/2026-11-06/` preserves the prior draft and package. The [revision record](docs/results/paper-revision-2026-11-13.md) explains the scientific changes. Build scratch, temporary test data, process locks and machine-specific launch files are excluded; the scientific archives are included. This upload is not a journal submission or publication acceptance.

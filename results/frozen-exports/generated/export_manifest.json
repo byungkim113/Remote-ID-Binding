@@ -1,0 +1,19 @@
+{
+  "condition_count": 9,
+  "detection_target": 0.9,
+  "interval_method": "approximate pointwise 95% environment-cluster percentile bootstrap; rate intervals include a binomial floor",
+  "manifest_sha256": "7da8c7134b19d2c2580ddb688ce75261ade222081368cc243bcbf3ed6b80d671",
+  "n_boot": 1000,
+  "nominal_false_alarm_target": 0.01,
+  "plotted_estimates": 144,
+  "purpose": "production",
+  "radius_interval_method": "percentiles of bootstrap first-crossing radii, including non-crossings",
+  "regeneration_command": "python3 scripts/export_manuscript_results.py",
+  "source": "results/frozen-production/summary.json",
+  "source_sha256": "e21e35233ff14fe7d591b4215c925398b0ccde357e68a533eccfa1c9dc29fd04",
+  "table_rows": {
+    "calibration": 9,
+    "primary_comparisons": 6,
+    "stress_comparisons": 9
+  }
+}
